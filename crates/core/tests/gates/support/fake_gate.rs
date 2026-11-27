@@ -5,7 +5,7 @@ use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
 use std::cell::RefCell;
 
-// A gate that records whether it ran, so Stage2's ordering and its
+// A gate that records whether it ran, so Stage's ordering and its
 // stop-at-the-first-failure behaviour can be observed without a real tool.
 pub struct FakeGate {
     label: String,

@@ -4,8 +4,8 @@
 use crate::gates::support::fake_gate::FakeGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stage_failure::StageFailure;
-use serge4rust::gates::stage2::Stage2;
 
 #[test]
 fn run_reports_the_failing_gates_label_and_reason() {
@@ -14,7 +14,7 @@ fn run_reports_the_failing_gates_label_and_reason() {
     let gates: Vec<&dyn Gate> = vec![&first];
 
     // Act
-    let result = Stage2::new(gates).run();
+    let result = Stage::new(gates).run();
 
     // Assert
     assert_eq!(
@@ -33,7 +33,7 @@ fn run_with_a_failing_first_gate_does_not_run_the_later_ones() {
     let gates: Vec<&dyn Gate> = vec![&first, &second];
 
     // Act
-    let _ = Stage2::new(gates).run();
+    let _ = Stage::new(gates).run();
 
     // Assert
     assert!(first.has_run());
@@ -48,7 +48,7 @@ fn run_with_a_failing_second_gate_still_runs_the_first() {
     let gates: Vec<&dyn Gate> = vec![&first, &second];
 
     // Act
-    let result = Stage2::new(gates).run();
+    let result = Stage::new(gates).run();
 
     // Assert
     assert!(first.has_run());
@@ -64,7 +64,7 @@ fn run_with_every_gate_passing_returns_ok() {
     let gates: Vec<&dyn Gate> = vec![&first, &second];
 
     // Act
-    let result = Stage2::new(gates).run();
+    let result = Stage::new(gates).run();
 
     // Assert
     assert!(result.is_ok());
@@ -76,7 +76,7 @@ fn run_with_no_gates_returns_ok() {
     let gates: Vec<&dyn Gate> = Vec::new();
 
     // Act
-    let result = Stage2::new(gates).run();
+    let result = Stage::new(gates).run();
 
     // Assert
     assert!(result.is_ok());

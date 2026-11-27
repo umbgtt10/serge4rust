@@ -7,7 +7,7 @@ use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
-use serge4rust::gates::stage2::Stage2;
+use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stern_gate::SternGate;
 use serge4rust::gates::twin_gate::TwinGate;
 use serge4rust::process::system_command_runner::SystemCommandRunner;
@@ -120,7 +120,7 @@ fn run_stage2() -> ExitCode {
 
     let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &twin, &iceberg, &deny];
 
-    match Stage2::new(gates).run() {
+    match Stage::new(gates).run() {
         Ok(()) => {
             println!("\nserge4rust Stage 2 passed!");
             ExitCode::SUCCESS

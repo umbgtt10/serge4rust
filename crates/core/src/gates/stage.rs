@@ -4,11 +4,11 @@
 use crate::gates::gate::Gate;
 use crate::gates::stage_failure::StageFailure;
 
-pub struct Stage2<'a> {
+pub struct Stage<'a> {
     gates: Vec<&'a dyn Gate>,
 }
 
-impl<'a> Stage2<'a> {
+impl<'a> Stage<'a> {
     pub fn new(gates: Vec<&'a dyn Gate>) -> Self {
         Self { gates }
     }
