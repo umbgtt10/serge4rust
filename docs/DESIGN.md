@@ -1,7 +1,7 @@
 # serge4rust: the plan
 
-Status: **0.2.0 built**, from beggar's xtask, the pilot. Beggar runs on it; the other repositories still carry
-their copies.
+Status: **0.2.1 built**: 0.2.0 from beggar's xtask, the pilot, and 0.2.1 for the gates faction has of its own.
+Beggar and cartel run on it, faction moves onto 0.2.1; the other repositories still carry their copies.
 
 ---
 
@@ -76,6 +76,21 @@ Decided for 0.3, at the owner's word (2026-11-27):
   in `dry4rust-baseline.json` remains. The floor stays 25, the `*4rust` tools' own.
 - **Neutral fixtures:** the moved tests name beggar's packages; they will name packages of no repository.
 - **Kept as decided:** `Stage`, not `Stage2`; the fakes stay test support until a repository wants them.
+
+---
+
+## 0.2.1: a repository's own gates
+
+Faction, the third repository to move, has gates no other repository runs -- its chaos binary, and its system
+tests under slotgate -- which stay in its `xtask`, as the gates only one repository has do. They implement `Gate`
+against the `CommandRunner` and run in `Stage`, but `GateFailure` held only serge4rust's own failures, with no way
+for them to say why they failed.
+
+- **`GateFailure::Own { reason }`:** the failure of a repository's own gate, said in its words, exactly as it
+  gives them. The repository keeps its own failure type, with its own tests, and turns it into this one; `Stage`
+  names the gate before it, as it names every gate.
+- **The smallest change that carries them:** nothing removed, nothing renamed, no gate's words changed. A `match`
+  outside the crate naming every variant would need an arm; none of the repositories on serge4rust has one.
 
 ---
 

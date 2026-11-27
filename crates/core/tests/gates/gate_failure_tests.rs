@@ -72,6 +72,22 @@ fn to_string_of_a_missing_tool_says_how_to_install_it() {
     );
 }
 
+// A gate of a repository's own, which no other repository runs, fails in its
+// own words, said as it gives them.
+#[test]
+fn to_string_of_a_repositorys_own_failure_is_its_reason() {
+    // Arrange
+    let failure = GateFailure::Own {
+        reason: String::from("the smoke run failed, exit code Some(1)"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(shown, "the smoke run failed, exit code Some(1)");
+}
+
 #[test]
 fn to_string_of_a_tool_that_could_not_run_names_its_exit_code() {
     // Arrange

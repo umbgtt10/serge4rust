@@ -4,6 +4,21 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-11-27
+
+A gate of a repository's own can now fail through serge4rust's `Stage`. Faction, the third repository to move,
+runs gates no other repository has -- its chaos binary, and its system tests under slotgate -- built on the `Gate`
+trait and the `CommandRunner`, and `GateFailure` had no way for them to say why they failed.
+
+#### Added
+- `GateFailure::Own { reason }`: the failure of a gate a repository has of its own, said in its words, exactly as
+  it gives them. The repository keeps its own failure type and turns it into this one, its `Display` the reason.
+
+#### Compatibility
+- Nothing is removed or changed: every gate, constructor and message reads as in 0.2.0. A `match` on
+  `GateFailure` outside the crate that names every variant would need an arm for `Own`; none of the repositories
+  on serge4rust has one.
+
 ## [0.2.0] — 2026-11-27
 
 The first release with an API: the drill beggar's xtask ran, held once. Taken from beggar's xtask at beggar main

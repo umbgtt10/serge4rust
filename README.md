@@ -10,19 +10,21 @@ reaches the others.
 
 `serge4rust` holds the drill once.
 
-**Status: 0.2.0, the first release with an API.** It holds the drill beggar's xtask ran -- beggar is the pilot --
-taken with its tests and made configurable wherever beggar's words were constants. Repositories move onto it one
+**Status: 0.2.1.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
+-- taken with its tests and made configurable wherever beggar's words were constants; 0.2.1 lets a repository's
+own gate fail in its own words. Repositories move onto it one
 at a time, each when its `xtask` changes anyway. The plan is in [`docs/DESIGN.md`](docs/DESIGN.md), the releases
 in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
-## What 0.2.0 holds
+## What 0.2 holds
 
 - **The machinery** (`process`, `gates`): the `Gate` trait, `Stage` -- the sequence that runs a stage's gates in
   order and stops at the first failure -- the `CommandRunner` every gate is constructed against, with the
   `SystemCommandRunner` that runs the real tools, and the failures they report: `LaunchFailure`, `GateFailure`,
-  `StageFailure`.
+  `StageFailure`. A gate a repository has of its own implements the same trait against the same runner, runs in
+  the same `Stage`, and fails in its own words, `GateFailure::Own`.
 - **A gate for each tool,** configurable where repositories legitimately differ:
 
 | Tool | Asks | Gate | Configured with |

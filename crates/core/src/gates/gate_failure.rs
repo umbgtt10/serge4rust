@@ -11,7 +11,8 @@ use std::fmt;
 // tool it is: it could not run, so it measured nothing. A report crap4rust did
 // not produce carries what the run left behind -- its exit code, its stderr, the
 // tail of its stdout -- since that is the one case where the tool genuinely did
-// not report.
+// not report. A gate of a repository's own, which no other repository runs,
+// fails in its own words: the reason it gives is said as it gives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GateFailure {
     AboveCeiling {
@@ -29,6 +30,9 @@ pub enum GateFailure {
     Launch(LaunchFailure),
     NotInstalled {
         binary: String,
+    },
+    Own {
+        reason: String,
     },
     Rejected {
         checks: String,
@@ -76,6 +80,7 @@ impl fmt::Display for GateFailure {
                 formatter,
                 "{binary} is not installed -- run: cargo install {binary}"
             ),
+            Self::Own { reason } => write!(formatter, "{reason}"),
             Self::Rejected { checks } => write!(formatter, "cargo-deny rejected: {checks}"),
             Self::RuleBroken => write!(formatter, "a house coding rule was broken"),
             Self::Uncovered {
