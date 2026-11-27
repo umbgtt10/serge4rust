@@ -1,0 +1,21 @@
+# The library every repository's xtask will take its gates from. 0.1.0 holds the
+# name while the design is written; the first release with an API is 0.2.0.
+[package]
+name = "serge4rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "The house's quality gates as a library: one gate trait, one command runner and a gate for each *4rust tool, so every repository's xtask runs the same drill instead of its own copy. In design; the API starts at 0.2.0."
+documentation = "https://docs.rs/serge4rust"
+readme = "../../README.md"
+keywords = ["xtask", "quality-gates", "ci", "lint", "cargo"]
+categories = ["development-tools", "development-tools::build-utils", "development-tools::testing"]
+repository = "https://github.com/umbgtt10/serge4rust"
+homepage = "https://github.com/umbgtt10/serge4rust"
+
+[dependencies]
+
+[lib]
+name = "serge4rust"
+path = "src/lib.rs"
