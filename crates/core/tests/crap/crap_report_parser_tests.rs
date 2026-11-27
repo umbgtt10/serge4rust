@@ -4,7 +4,7 @@
 use serge4rust::crap::crap_report_parser::CrapReportParser;
 
 const CLEAN_REPORT: &str = r#"{
-  "scope_name": "cargo-iceberg4rust",
+  "scope_name": "widget",
   "total_functions": 77,
   "crappy_functions": 0,
   "crappy_percent": 0.0,

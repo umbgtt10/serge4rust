@@ -9,7 +9,7 @@ fn gate(runner: &FakeCommandRunner) -> IcebergGate<'_> {
     IcebergGate::new(
         runner,
         String::from("Cargo.toml"),
-        vec![String::from("beggar")],
+        vec![String::from("widget")],
         String::from("5"),
     )
 }

@@ -24,7 +24,7 @@ fn render_lists_each_crate_and_the_total_with_their_ratios() {
         String::from("0.14.0"),
         vec![
             crate_score("core", 107.38, 844.21),
-            crate_score("spec-model", 4.05, 27.65),
+            crate_score("model", 4.05, 27.65),
         ],
     );
 
@@ -34,7 +34,7 @@ fn render_lists_each_crate_and_the_total_with_their_ratios() {
     // Assert
     assert_eq!(
         rendered,
-        "Grip / braintax, crates/ (cargo-grip4rust 0.10.0, cargo-braintax4rust 0.14.0):\n  core              107.38 /   844.21  0.1272\n  spec-model          4.05 /    27.65  0.1465\n  total             111.43 /   871.86  0.1278"
+        "Grip / braintax, crates/ (cargo-grip4rust 0.10.0, cargo-braintax4rust 0.14.0):\n  core              107.38 /   844.21  0.1272\n  model               4.05 /    27.65  0.1465\n  total             111.43 /   871.86  0.1278"
     );
 }
 
@@ -66,7 +66,7 @@ fn render_of_a_crate_with_no_braintax_shows_no_ratio() {
         String::from("crates"),
         String::from("0.10.0"),
         String::from("0.14.0"),
-        vec![crate_score("spec-model", 3.80, 0.0)],
+        vec![crate_score("model", 3.80, 0.0)],
     );
 
     // Act
@@ -75,6 +75,6 @@ fn render_of_a_crate_with_no_braintax_shows_no_ratio() {
     // Assert
     assert_eq!(
         rendered,
-        "Grip / braintax, crates/ (cargo-grip4rust 0.10.0, cargo-braintax4rust 0.14.0):\n  spec-model          3.80 /     0.00  -\n  total               3.80 /     0.00  -"
+        "Grip / braintax, crates/ (cargo-grip4rust 0.10.0, cargo-braintax4rust 0.14.0):\n  model               3.80 /     0.00  -\n  total               3.80 /     0.00  -"
     );
 }

@@ -8,7 +8,7 @@ use serge4rust::scores::tool_score_parser::ToolScoreParser;
 #[test]
 fn parse_of_a_report_reads_its_version_and_the_total_named() {
     // Arrange
-    let json = r#"{"version":"0.10.0","target":"beggar","overall":{"grip_absolute_total":4.05}}"#;
+    let json = r#"{"version":"0.10.0","target":"widget","overall":{"grip_absolute_total":4.05}}"#;
 
     // Act
     let score = ToolScoreParser::parse("cargo-grip4rust", json, "grip_absolute_total");

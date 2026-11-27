@@ -12,9 +12,9 @@ fn every_tier(runner: &FakeCommandRunner) -> CoverageGate<'_> {
     CoverageGate::new(
         runner,
         String::from("Cargo.toml"),
-        vec![String::from("beggar"), String::from("beggar-ladder")],
+        vec![String::from("widget"), String::from("widget-harness")],
         None,
-        String::from("beggar"),
+        String::from("widget"),
         Some(String::from(REASON)),
     )
 }
@@ -23,9 +23,9 @@ fn one_tier(runner: &FakeCommandRunner) -> CoverageGate<'_> {
     CoverageGate::new(
         runner,
         String::from("Cargo.toml"),
-        vec![String::from("beggar"), String::from("beggar-ladder")],
+        vec![String::from("widget"), String::from("widget-harness")],
         Some(String::from("conformance")),
-        String::from("beggar"),
+        String::from("widget"),
         Some(String::from(REASON)),
     )
 }
@@ -74,9 +74,9 @@ fn run_asks_llvm_cov_to_fail_on_any_line_region_or_function_left_uncovered() {
             "--manifest-path",
             "Cargo.toml",
             "--package",
-            "beggar",
+            "widget",
             "--package",
-            "beggar-ladder",
+            "widget-harness",
             "--summary-only",
             "--fail-uncovered-lines",
             "0",
@@ -159,9 +159,9 @@ fn run_with_a_non_zero_exit_code_and_no_reason_names_the_subject_alone() {
     let gate = CoverageGate::new(
         &runner,
         String::from("Cargo.toml"),
-        vec![String::from("serge4rust")],
+        vec![String::from("widget")],
         None,
-        String::from("serge4rust"),
+        String::from("widget"),
         None,
     );
 
@@ -172,7 +172,7 @@ fn run_with_a_non_zero_exit_code_and_no_reason_names_the_subject_alone() {
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
         Err(String::from(
-            "every tier leaves lines, regions or functions of serge4rust uncovered"
+            "every tier leaves lines, regions or functions of widget uncovered"
         ))
     );
 }
@@ -190,7 +190,7 @@ fn run_with_a_non_zero_exit_code_reports_what_the_tier_leaves_uncovered() {
         result,
         Err(GateFailure::Uncovered {
             scope: String::from("the conformance tier alone"),
-            subject: String::from("beggar"),
+            subject: String::from("widget"),
             reason: Some(String::from(REASON)),
         })
     );
