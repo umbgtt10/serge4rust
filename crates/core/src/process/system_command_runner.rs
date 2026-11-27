@@ -4,10 +4,8 @@
 use crate::process::command_outcome::CommandOutcome;
 use crate::process::command_runner::CommandRunner;
 use crate::process::launch_failure::LaunchFailure;
-use std::env::consts::EXE_SUFFIX;
-use std::env::split_paths;
+use crate::process::search_path::SearchPath;
 use std::env::var_os;
-use std::path::PathBuf;
 use std::process::Command;
 
 // The operating system's processes, each started with the environment it
@@ -37,14 +35,6 @@ impl SystemCommandRunner {
         );
         command
     }
-
-    fn locate(binary_name: &str) -> Option<PathBuf> {
-        let exe_name = format!("{binary_name}{EXE_SUFFIX}");
-        let path_var = var_os("PATH")?;
-        split_paths(&path_var)
-            .map(|directory| directory.join(&exe_name))
-            .find(|candidate| candidate.is_file())
-    }
 }
 
 impl Default for SystemCommandRunner {
@@ -55,7 +45,9 @@ impl Default for SystemCommandRunner {
 
 impl CommandRunner for SystemCommandRunner {
     fn is_available(&self, binary_name: &str) -> bool {
-        Self::locate(binary_name).is_some()
+        SearchPath::new(var_os("PATH"))
+            .locate(binary_name)
+            .is_some()
     }
 
     fn run_streaming(&self, program: &str, args: &[String]) -> Result<Option<i32>, LaunchFailure> {

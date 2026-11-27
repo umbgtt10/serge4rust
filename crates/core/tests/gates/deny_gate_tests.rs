@@ -5,6 +5,7 @@ use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::launch_failure::LaunchFailure;
 
 fn gate(runner: &FakeCommandRunner) -> DenyGate<'_> {
     DenyGate::new(runner, String::from("/repo/Cargo.toml"), 3)
@@ -68,6 +69,50 @@ fn run_terminated_by_a_signal_reports_no_exit_code() {
 
     // Assert
     assert_eq!(result, Err(GateFailure::CouldNotRun { exit_code: None }));
+}
+
+// The database came in, and the check itself would not start.
+#[test]
+fn run_with_a_check_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launches(1);
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (
+            Err(GateFailure::Launch(LaunchFailure::new(
+                "cargo",
+                "refused by the fake"
+            ))),
+            2
+        )
+    );
+}
+
+// A program that will not start is no flaky link: it is not tried again.
+#[test]
+fn run_with_a_fetch_that_cannot_launch_fails_with_the_launch_and_checks_nothing() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launch_failure();
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (
+            Err(GateFailure::Launch(LaunchFailure::new(
+                "cargo",
+                "refused by the fake"
+            ))),
+            1
+        )
+    );
 }
 
 #[test]

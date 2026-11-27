@@ -5,6 +5,7 @@ use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::gates::coverage_gate::CoverageGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::launch_failure::LaunchFailure;
 
 const REASON: &str = "every line is one the specification asks for";
 
@@ -129,6 +130,27 @@ fn run_of_one_tier_runs_its_tests_alone() {
     );
 }
 
+#[test]
+fn run_with_a_clean_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launch_failure();
+
+    // Act
+    let result = every_tier(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (
+            Err(GateFailure::Launch(LaunchFailure::new(
+                "cargo",
+                "refused by the fake"
+            ))),
+            1
+        )
+    );
+}
+
 // A clean that fails leaves the old data where the report would read it, so
 // nothing is measured: the gate could not run.
 #[test]
@@ -193,6 +215,27 @@ fn run_with_a_non_zero_exit_code_reports_what_the_tier_leaves_uncovered() {
             subject: String::from("widget"),
             reason: Some(String::from(REASON)),
         })
+    );
+}
+
+#[test]
+fn run_with_a_report_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launches(1);
+
+    // Act
+    let result = every_tier(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (
+            Err(GateFailure::Launch(LaunchFailure::new(
+                "cargo",
+                "refused by the fake"
+            ))),
+            2
+        )
     );
 }
 

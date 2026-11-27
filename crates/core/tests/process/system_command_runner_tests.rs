@@ -16,6 +16,21 @@ fn probe_alias() -> Vec<(String, String)> {
     )]
 }
 
+// Default is new: a runner that hands its processes no variable of its own.
+#[test]
+fn default_runs_the_program_with_no_environment_of_its_own() {
+    // Arrange
+    let args = vec![String::from(PROBE)];
+
+    // Act
+    let outcome = SystemCommandRunner::default()
+        .run_capturing("cargo", &args)
+        .expect("cargo runs");
+
+    // Assert
+    assert_ne!(outcome.exit_code(), Some(0));
+}
+
 #[test]
 fn is_available_for_a_binary_on_the_path_returns_true() {
     // Arrange
@@ -94,6 +109,21 @@ fn run_capturing_without_that_environment_leaves_the_alias_undefined() {
 
     // Assert
     assert_ne!(outcome.exit_code(), Some(0));
+}
+
+#[test]
+fn run_streaming_a_program_that_does_not_exist_returns_a_launch_error() {
+    // Arrange
+    let runner = SystemCommandRunner::new();
+
+    // Act
+    let result = runner.run_streaming("no-such-program-4rust", &[]);
+
+    // Assert
+    assert!(
+        result.is_err_and(|error| error.to_string().starts_with("failed to launch")),
+        "a missing program is a launch failure, not an exit code"
+    );
 }
 
 #[test]

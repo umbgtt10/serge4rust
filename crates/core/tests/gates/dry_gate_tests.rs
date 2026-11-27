@@ -4,6 +4,8 @@
 use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::launch_failure::LaunchFailure;
 
 fn gate(runner: &FakeCommandRunner) -> DryGate<'_> {
     DryGate::new(
@@ -55,6 +57,24 @@ fn run_checks_the_path_above_the_floor_against_the_baseline_with_zero_ceilings()
             String::from("--max-near"),
             String::from("0"),
         ]
+    );
+}
+
+#[test]
+fn run_with_a_tool_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launch_failure();
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(
+        result,
+        Err(GateFailure::Launch(LaunchFailure::new(
+            "cargo",
+            "refused by the fake"
+        )))
     );
 }
 

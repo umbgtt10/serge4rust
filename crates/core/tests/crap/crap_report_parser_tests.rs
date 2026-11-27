@@ -17,6 +17,19 @@ fn report_with_preamble() -> String {
 }
 
 #[test]
+fn default_finds_the_report_as_new_does() {
+    // Arrange
+    let stdout = report_with_preamble();
+
+    // Act
+    let parser: CrapReportParser = Default::default();
+    let report = parser.parse(&stdout).expect("the report is found");
+
+    // Assert
+    assert_eq!(report.total_functions(), 77);
+}
+
+#[test]
 fn parse_a_bare_report_returns_its_totals() {
     // Arrange
     let parser = CrapReportParser::new();

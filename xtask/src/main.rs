@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use serge4rust::crap::crap_report_parser::CrapReportParser;
+use serge4rust::gates::coverage_gate::CoverageGate;
 use serge4rust::gates::crap_gate::CrapGate;
 use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
@@ -101,6 +102,17 @@ fn run_stage2() -> ExitCode {
         library.clone(),
         String::from(CRAP_THRESHOLD),
     );
+    // Every line, region and function of the library, over all of its tests:
+    // the gates every repository runs are held to what the repositories hold
+    // their own libraries to.
+    let coverage = CoverageGate::new(
+        &runner,
+        manifest_path.clone(),
+        library.clone(),
+        None,
+        String::from(LIBRARY_PACKAGE),
+        None,
+    );
     let twin = TwinGate::new(&runner, manifest_path.clone(), library.clone());
     // Last in stage 2: its advisories change without the code changing (see DenyGate).
     let deny = DenyGate::new(&runner, manifest_path.clone(), DENY_FETCH_ATTEMPTS);
@@ -111,7 +123,7 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &twin, &iceberg, &deny];
+    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &coverage, &twin, &iceberg, &deny];
 
     match Stage::new(gates).run() {
         Ok(()) => {

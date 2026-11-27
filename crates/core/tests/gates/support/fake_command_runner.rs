@@ -11,7 +11,7 @@ use std::collections::VecDeque;
 // share one fake rather than each growing their own.
 pub struct FakeCommandRunner {
     available: bool,
-    launches: bool,
+    launches: Option<usize>,
     streaming_code: Option<i32>,
     streaming_codes: RefCell<VecDeque<Option<i32>>>,
     capturing_code: Option<i32>,
@@ -26,7 +26,7 @@ impl FakeCommandRunner {
     pub fn new() -> Self {
         Self {
             available: true,
-            launches: true,
+            launches: None,
             streaming_code: Some(0),
             streaming_codes: RefCell::new(VecDeque::new()),
             capturing_code: Some(0),
@@ -45,8 +45,14 @@ impl FakeCommandRunner {
 
     // A program that is installed but cannot be started: every run fails to
     // launch.
-    pub fn with_launch_failure(mut self) -> Self {
-        self.launches = false;
+    pub fn with_launch_failure(self) -> Self {
+        self.with_launches(0)
+    }
+
+    // The first `launches` runs start, and every later one fails to launch: a
+    // gate whose second command is the one that cannot be started.
+    pub fn with_launches(mut self, launches: usize) -> Self {
+        self.launches = Some(launches);
         self
     }
 
@@ -103,9 +109,10 @@ impl FakeCommandRunner {
     }
 
     fn record(&self, program: &str, args: &[String]) -> Result<(), LaunchFailure> {
+        let started = self.calls.borrow().len();
         self.programs.borrow_mut().push(String::from(program));
         self.calls.borrow_mut().push(args.to_vec());
-        if self.launches {
+        if self.launches.is_none_or(|launches| started < launches) {
             Ok(())
         } else {
             Err(LaunchFailure::new(program, "refused by the fake"))

@@ -5,6 +5,8 @@ use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::crap::crap_report_parser::CrapReportParser;
 use serge4rust::gates::crap_gate::CrapGate;
 use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::launch_failure::LaunchFailure;
 
 const CLEAN_REPORT: &str = r#"{
   "total_functions": 2,
@@ -132,6 +134,25 @@ fn run_with_a_long_unparseable_output_keeps_the_last_thirty_lines_in_order() {
     assert!(error.contains("line 171\nline 172"));
     assert!(error.ends_with("line 200"));
     assert!(!error.contains("line 170"));
+}
+
+#[test]
+fn run_with_a_tool_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launch_failure();
+    let parser = CrapReportParser::new();
+
+    // Act
+    let result = gate(&runner, &parser).run();
+
+    // Assert
+    assert_eq!(
+        result,
+        Err(GateFailure::Launch(LaunchFailure::new(
+            "cargo",
+            "refused by the fake"
+        )))
+    );
 }
 
 #[test]

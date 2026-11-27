@@ -65,6 +65,30 @@ fn score_exports_the_staged_library_files_then_scores_each_crate_there() {
 }
 
 #[test]
+fn score_of_a_failing_braintax_names_its_command_with_what_it_said() {
+    // Arrange
+    let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(0), Some(0), Some(1)]);
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
+
+    // Act
+    let scored = scorer.score();
+
+    // Assert
+    assert_eq!(
+        scored.err(),
+        Some(ScoreFailure::CommandFailed {
+            command: String::from("cargo braintax4rust --json /scratch/crates/core"),
+            stderr: String::new(),
+        })
+    );
+}
+
+#[test]
 fn score_of_a_failing_tool_names_its_command_with_what_it_said() {
     // Arrange
     let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(0), Some(1)]);
@@ -154,6 +178,37 @@ fn score_of_a_runner_that_cannot_launch_fails_with_the_launch() {
             "git",
             "refused by the fake"
         )))
+    );
+}
+
+// A library that could not be exported is not scored at all: what the scratch
+// directory holds would not be what is staged.
+#[test]
+fn score_of_an_export_that_fails_names_it_and_scores_nothing() {
+    // Arrange
+    let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(1)]);
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
+
+    // Act
+    let scored = scorer.score();
+
+    // Assert
+    assert_eq!(
+        (scored.err(), runner.calls().len()),
+        (
+            Some(ScoreFailure::CommandFailed {
+                command: String::from(
+                    "git checkout-index --force --prefix=/scratch/ -- crates/core/src/lib.rs crates/core/Cargo.toml crates/model/src/model.rs"
+                ),
+                stderr: String::new(),
+            }),
+            2
+        )
     );
 }
 
