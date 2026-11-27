@@ -9,6 +9,7 @@ use std::fmt;
 // report could not be read, or no crate under the library's directory is
 // staged to score.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScoreFailure {
     Launch(LaunchFailure),
     CommandFailed { command: String, stderr: String },

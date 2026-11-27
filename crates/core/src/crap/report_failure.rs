@@ -6,6 +6,7 @@ use std::fmt;
 // Why crap4rust's output yielded no report: no JSON object in it at all, or one
 // that does not parse as the report.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ReportFailure {
     NotFound,
     Unparseable { reason: String },
