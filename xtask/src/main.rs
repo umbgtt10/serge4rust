@@ -75,12 +75,13 @@ fn run_stage2() -> ExitCode {
 
     // Second, for the same reason stern4rust is first: removing a duplicate
     // moves code between files, which changes what the gates behind it measure.
-    // The library's source, what dry4rust.toml leaves in, against a baseline of
-    // what was already duplicated when the code arrived from beggar's xtask.
-    // The floor is the 25 the *4rust tools use, the family this library gates:
-    // above it the library holds code units enough to measure, and below it
-    // what repeats is the one-line labels and accessors the Gate trait and the
-    // records dictate.
+    // The library's source, what dry4rust.toml leaves in, against a baseline
+    // that records nothing: the one near-duplicate that came with the code from
+    // beggar's xtask is gone, and the file stays because the gate reads it --
+    // dry4rust refuses a baseline that is not there. The floor is the 25 the
+    // *4rust tools use, the family this library gates: above it the library
+    // holds code units enough to measure, and below it what repeats is the
+    // one-line labels and accessors the Gate trait and the records dictate.
     let root = workspace_root();
     let dry = DryGate::new(
         &runner,
