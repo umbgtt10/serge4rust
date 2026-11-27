@@ -7,7 +7,7 @@ use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
 
 fn gate(runner: &FakeCommandRunner) -> DenyGate<'_> {
-    DenyGate::new(runner, String::from("/repo/Cargo.toml"))
+    DenyGate::new(runner, String::from("/repo/Cargo.toml"), 3)
 }
 
 #[test]
@@ -125,6 +125,23 @@ fn run_with_exit_code_ten_names_bans_and_sources() {
         Err(GateFailure::Rejected {
             checks: String::from("bans, sources")
         })
+    );
+}
+
+// How many tries a flaky link deserves is the repository's to say.
+#[test]
+fn run_with_the_advisory_database_unreachable_tries_as_often_as_it_was_told() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_capturing_code(Some(1));
+    let gate = DenyGate::new(&runner, String::from("/repo/Cargo.toml"), 5);
+
+    // Act
+    let result = gate.run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (Err(GateFailure::CouldNotRun { exit_code: Some(1) }), 5)
     );
 }
 

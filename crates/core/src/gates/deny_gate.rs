@@ -6,7 +6,6 @@ use crate::gates::gate_failure::GateFailure;
 use crate::process::command_runner::CommandRunner;
 
 const BINARY: &str = "cargo-deny";
-const FETCH_ATTEMPTS: usize = 3;
 
 // cargo-deny's exit code carries one bit per check that failed.
 const CHECKS: [(i32, &str); 4] = [
@@ -23,21 +22,27 @@ const CHECKS: [(i32, &str); 4] = [
 // published advisory turns it red on an untouched checkout, and that must not
 // hide what the house-rule gates have to say about the change itself.
 //
-// The database is fetched first and on its own, up to three times, and the
-// check then runs --frozen: locked and offline. A fetch that keeps failing is
-// reported as a gate that could not run, never as an advisory found. A
-// deny.toml it cannot read still exits 1, as advisories does; the streamed
-// output says which.
+// The database is fetched first and on its own, up to as many times as the
+// repository says, and the check then runs --frozen: locked and offline. A
+// fetch that keeps failing is reported as a gate that could not run, never as
+// an advisory found. A deny.toml it cannot read still exits 1, as advisories
+// does; the streamed output says which.
 pub struct DenyGate<'a> {
     runner: &'a dyn CommandRunner,
     manifest_path: String,
+    fetch_attempts: usize,
 }
 
 impl<'a> DenyGate<'a> {
-    pub fn new(runner: &'a dyn CommandRunner, manifest_path: String) -> Self {
+    pub fn new(
+        runner: &'a dyn CommandRunner,
+        manifest_path: String,
+        fetch_attempts: usize,
+    ) -> Self {
         Self {
             runner,
             manifest_path,
+            fetch_attempts,
         }
     }
 
@@ -53,7 +58,7 @@ impl<'a> DenyGate<'a> {
 
     fn fetched(&self) -> Result<(), GateFailure> {
         let mut exit_code = None;
-        for _ in 0..FETCH_ATTEMPTS {
+        for _ in 0..self.fetch_attempts {
             let outcome = self
                 .runner
                 .run_capturing("cargo", &self.args(&["fetch", "db"]))?;

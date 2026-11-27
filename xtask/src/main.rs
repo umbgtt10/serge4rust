@@ -28,6 +28,7 @@ const LIBRARY_DIRECTORY: &str = "crates";
 const LIBRARY_PACKAGE: &str = "serge4rust";
 const XTASK_PACKAGE: &str = "xtask";
 const CRAP_THRESHOLD: &str = "15";
+const DENY_FETCH_ATTEMPTS: usize = 3;
 const ICEBERG_THRESHOLD: &str = "5";
 const DRY_BASELINE: &str = "dry4rust-baseline.json";
 const DRY_MIN_NODES: &str = "25";
@@ -118,7 +119,7 @@ fn run_stage2() -> ExitCode {
     );
     let twin = TwinGate::new(&runner, manifest_path.clone(), library.clone());
     // Last in stage 2: its advisories change without the code changing (see DenyGate).
-    let deny = DenyGate::new(&runner, manifest_path.clone());
+    let deny = DenyGate::new(&runner, manifest_path.clone(), DENY_FETCH_ATTEMPTS);
     let iceberg = IcebergGate::new(
         &runner,
         manifest_path,
