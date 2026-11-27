@@ -53,9 +53,24 @@ fn to_string_of_an_unreadable_report_names_the_tool_and_why() {
 }
 
 #[test]
+fn to_string_of_no_crates_names_the_library_directory() {
+    // Arrange & Act
+    let text = ScoreFailure::NoCrates {
+        directory: String::from("libs"),
+    }
+    .to_string();
+
+    // Assert
+    assert_eq!(text, "no crate under libs/ has a staged source file");
+}
+
+#[test]
 fn to_string_of_no_crates_says_no_library_crate_is_staged() {
     // Arrange & Act
-    let text = ScoreFailure::NoCrates.to_string();
+    let text = ScoreFailure::NoCrates {
+        directory: String::from("crates"),
+    }
+    .to_string();
 
     // Assert
     assert_eq!(text, "no crate under crates/ has a staged source file");

@@ -6,17 +6,25 @@ use crate::scores::crate_score::CrateScore;
 const TOTAL: &str = "total";
 
 // The library's crates scored: each one's grip over its braintax and their
-// ratio, then the sums and theirs, under a title naming both tools' releases
-// -- scores of different releases do not compare.
+// ratio, then the sums and theirs, under a title naming the directory that
+// holds them and both tools' releases -- scores of different releases do not
+// compare.
 pub struct ScoreSheet {
+    directory: String,
     grip_version: String,
     braintax_version: String,
     crates: Vec<CrateScore>,
 }
 
 impl ScoreSheet {
-    pub fn new(grip_version: String, braintax_version: String, crates: Vec<CrateScore>) -> Self {
+    pub fn new(
+        directory: String,
+        grip_version: String,
+        braintax_version: String,
+        crates: Vec<CrateScore>,
+    ) -> Self {
         Self {
+            directory,
             grip_version,
             braintax_version,
             crates,
@@ -27,8 +35,8 @@ impl ScoreSheet {
         let grip: f64 = self.crates.iter().map(|score| score.grip).sum();
         let braintax: f64 = self.crates.iter().map(|score| score.braintax).sum();
         let mut lines = vec![format!(
-            "Grip / braintax, crates/ (cargo-grip4rust {}, cargo-braintax4rust {}):",
-            self.grip_version, self.braintax_version
+            "Grip / braintax, {}/ (cargo-grip4rust {}, cargo-braintax4rust {}):",
+            self.directory, self.grip_version, self.braintax_version
         )];
         lines.extend(
             self.crates

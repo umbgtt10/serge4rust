@@ -6,13 +6,14 @@ use std::fmt;
 
 // Why the library's crates could not be scored: git or cargo would not start,
 // a command they ran failed -- named, with what it wrote to stderr -- a tool's
-// report could not be read, or no crate under crates/ is staged to score.
+// report could not be read, or no crate under the library's directory is
+// staged to score.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScoreFailure {
     Launch(LaunchFailure),
     CommandFailed { command: String, stderr: String },
     Unreadable { tool: String, reason: String },
-    NoCrates,
+    NoCrates { directory: String },
 }
 
 impl From<LaunchFailure> for ScoreFailure {
@@ -31,7 +32,10 @@ impl fmt::Display for ScoreFailure {
             Self::Unreadable { tool, reason } => {
                 write!(formatter, "{tool}'s report is unreadable: {reason}")
             }
-            Self::NoCrates => write!(formatter, "no crate under crates/ has a staged source file"),
+            Self::NoCrates { directory } => write!(
+                formatter,
+                "no crate under {directory}/ has a staged source file"
+            ),
         }
     }
 }

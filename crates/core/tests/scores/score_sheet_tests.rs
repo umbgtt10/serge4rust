@@ -19,6 +19,7 @@ fn crate_score(name: &str, grip: f64, braintax: f64) -> CrateScore {
 fn render_lists_each_crate_and_the_total_with_their_ratios() {
     // Arrange
     let sheet = ScoreSheet::new(
+        String::from("crates"),
         String::from("0.10.0"),
         String::from("0.14.0"),
         vec![
@@ -37,11 +38,32 @@ fn render_lists_each_crate_and_the_total_with_their_ratios() {
     );
 }
 
+#[test]
+fn render_names_the_library_directory_it_was_given() {
+    // Arrange
+    let sheet = ScoreSheet::new(
+        String::from("libs"),
+        String::from("0.11.0"),
+        String::from("0.15.0"),
+        vec![crate_score("one", 1.0, 2.0)],
+    );
+
+    // Act
+    let rendered = sheet.render();
+
+    // Assert
+    assert_eq!(
+        rendered,
+        "Grip / braintax, libs/ (cargo-grip4rust 0.11.0, cargo-braintax4rust 0.15.0):\n  one                 1.00 /     2.00  0.5000\n  total               1.00 /     2.00  0.5000"
+    );
+}
+
 // A crate whose functions cost nothing has no ratio to show.
 #[test]
 fn render_of_a_crate_with_no_braintax_shows_no_ratio() {
     // Arrange
     let sheet = ScoreSheet::new(
+        String::from("crates"),
         String::from("0.10.0"),
         String::from("0.14.0"),
         vec![crate_score("spec-model", 3.80, 0.0)],

@@ -26,11 +26,20 @@ fn arguments(args: &[&str]) -> Vec<String> {
     args.iter().map(|arg| String::from(*arg)).collect()
 }
 
+fn library() -> Vec<String> {
+    vec![String::from("core"), String::from("spec-model")]
+}
+
 #[test]
 fn score_exports_the_staged_library_files_then_scores_each_crate_there() {
     // Arrange
     let runner = answering_two_crates();
-    let scorer = LibraryScorer::new(&runner, String::from("/scratch"));
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
 
     // Act
     scorer.score().expect("scored");
@@ -60,7 +69,12 @@ fn score_exports_the_staged_library_files_then_scores_each_crate_there() {
 fn score_of_a_failing_tool_names_its_command_with_what_it_said() {
     // Arrange
     let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(0), Some(1)]);
-    let scorer = LibraryScorer::new(&runner, String::from("/scratch"));
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
 
     // Act
     let scored = scorer.score();
@@ -75,11 +89,61 @@ fn score_of_a_failing_tool_names_its_command_with_what_it_said() {
     );
 }
 
+// The library is the repository's to name: its directory and its crates, the
+// listing, the export and the scoring all reading them.
+#[test]
+fn score_of_a_library_elsewhere_lists_and_scores_its_crates_there() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_replies(&[
+        "libs/one/src/lib.rs\0",
+        "",
+        r#"{"version":"0.11.0","overall":{"grip_absolute_total":3.5}}"#,
+        r#"{"version":"0.15.0","overall":{"total_braintax":7.0}}"#,
+    ]);
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("libs"),
+        vec![String::from("one")],
+    );
+
+    // Act
+    let scored = scorer.score().map(|sheet| sheet.render());
+
+    // Assert
+    assert_eq!(
+        runner.calls(),
+        [
+            arguments(&["ls-files", "-z", "--", "libs/one"]),
+            arguments(&[
+                "checkout-index",
+                "--force",
+                "--prefix=/scratch/",
+                "--",
+                "libs/one/src/lib.rs",
+            ]),
+            arguments(&["grip4rust", "--json", "/scratch/libs/one"]),
+            arguments(&["braintax4rust", "--json", "/scratch/libs/one"]),
+        ]
+    );
+    assert_eq!(
+        scored,
+        Ok(String::from(
+            "Grip / braintax, libs/ (cargo-grip4rust 0.11.0, cargo-braintax4rust 0.15.0):\n  one                 3.50 /     7.00  0.5000\n  total               3.50 /     7.00  0.5000"
+        ))
+    );
+}
+
 #[test]
 fn score_of_a_runner_that_cannot_launch_fails_with_the_launch() {
     // Arrange
     let runner = FakeCommandRunner::new().with_launch_failure();
-    let scorer = LibraryScorer::new(&runner, String::from("/scratch"));
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
 
     // Act
     let scored = scorer.score();
@@ -98,13 +162,19 @@ fn score_of_a_runner_that_cannot_launch_fails_with_the_launch() {
 fn score_scores_each_library_crate_as_staged() {
     // Arrange
     let runner = answering_two_crates();
-    let scorer = LibraryScorer::new(&runner, String::from("/scratch"));
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
 
     // Act
     let scored = scorer.score().map(|sheet| sheet.render());
 
     // Assert
     let expected = ScoreSheet::new(
+        String::from("crates"),
         String::from("0.10.0"),
         String::from("0.14.0"),
         vec![
@@ -127,11 +197,21 @@ fn score_scores_each_library_crate_as_staged() {
 fn score_with_no_library_crate_staged_fails_saying_so() {
     // Arrange
     let runner = FakeCommandRunner::new().with_replies(&[""]);
-    let scorer = LibraryScorer::new(&runner, String::from("/scratch"));
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
 
     // Act
     let scored = scorer.score();
 
     // Assert
-    assert_eq!(scored.err(), Some(ScoreFailure::NoCrates));
+    assert_eq!(
+        scored.err(),
+        Some(ScoreFailure::NoCrates {
+            directory: String::from("crates"),
+        })
+    );
 }

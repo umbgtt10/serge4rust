@@ -23,6 +23,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::process::id;
 
+const LIBRARY_CRATE: &str = "core";
+const LIBRARY_DIRECTORY: &str = "crates";
 const LIBRARY_PACKAGE: &str = "serge4rust";
 const XTASK_PACKAGE: &str = "xtask";
 const CRAP_THRESHOLD: &str = "15";
@@ -49,13 +51,19 @@ fn main() -> ExitCode {
     }
 }
 
-// The library's crate scored as staged, for the commit-msg hook in .githooks/:
-// given the message's file, the scores are written into it, above its
-// trailers; given none, they are printed.
+// The library's crate, crates/core, scored as staged, for the commit-msg hook
+// in .githooks/: given the message's file, the scores are written into it,
+// above its trailers; given none, they are printed.
 fn grip_braintax() -> Result<(), String> {
     let scratch = temp_dir().join(format!("xtask-grip-braintax-{}", id()));
     let runner = SystemCommandRunner::new();
-    let scored = LibraryScorer::new(&runner, scratch.to_string_lossy().into_owned()).score();
+    let scored = LibraryScorer::new(
+        &runner,
+        scratch.to_string_lossy().into_owned(),
+        String::from(LIBRARY_DIRECTORY),
+        vec![String::from(LIBRARY_CRATE)],
+    )
+    .score();
     let _ = remove_dir_all(&scratch);
     let block = scored.map_err(|failure| failure.to_string())?.render();
     let Some(path) = args().nth(2) else {
