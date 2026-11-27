@@ -46,9 +46,8 @@ impl Gate for IcebergGate<'_> {
         // The ceiling travels as a string so it reaches the CLI unchanged. Formatting
         // a float would render it with the current locale's separator: a ceiling of
         // 9.5 arrives as `9,5` where the comma is the decimal mark, and that does not
-        // parse. This repository's ceiling is a whole number today, so nothing would
-        // go wrong right now -- the string is what keeps that true after the first
-        // edit to a fractional one.
+        // parse. A ceiling that is a whole number would go wrong only after its first
+        // edit to a fractional one -- the string is what keeps it right then too.
         let mut args = vec![
             String::from("iceberg4rust"),
             String::from("--manifest-path"),

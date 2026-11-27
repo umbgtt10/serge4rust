@@ -1,6 +1,7 @@
 # serge4rust: the plan
 
-Status: **design**. Nothing here is built yet.
+Status: **0.2.0 built**, from beggar's xtask, the pilot. Beggar runs on it; the other repositories still carry
+their copies.
 
 ---
 
@@ -31,6 +32,40 @@ Status: **design**. Nothing here is built yet.
 2. A repository moves to it when its `xtask` changes anyway, never all at once, its gates' output the same
    before and after the move.
 3. A new repository starts on it and never carries a copy.
+
+---
+
+## 0.2.0: the pilot
+
+Built from one copy, beggar's xtask (beggar main f1e6f7a), rather than reconciled from all of them: beggar is the
+pilot, and cartel's xtask, the next to move, is the same code under another name. The others are reconciled into
+it as each moves.
+
+- **Four modules, beggar's own:** `process` (the command runner), `gates` (the trait, the sequence, the failures,
+  a gate per tool), `crap` (crap4rust's report) and `scores` (the commit scoring). Paths are
+  `serge4rust::<module>::<file>::<Type>`, one type per file, as the xtask had them: a repository's `main.rs`
+  changes its imports from `xtask::` to `serge4rust::` and nothing else of their shape.
+- **Every test came with the code,** under the same name: beggar's 121, now 127 with the six the parameters below
+  were written against, test first.
+- **What was beggar's is a parameter:** the subject and reason the coverage failure names (`CoverageGate::new`),
+  the library's directory and crates the scoring reads (`LibraryScorer::new`, `ScoreSheet::new`, the `NoCrates`
+  failure), and cargo-deny's fetch attempts (`DenyGate::new`), named above as a legitimate difference. Packages,
+  manifests, thresholds, baselines and floors already were.
+- **A gate says what it has always said.** The failures' words are unchanged, so beggar's stage 2 reads the same
+  after the move as before it; beggar passes its own subject and reason to keep its coverage failure word for word.
+- **`Stage2` is `Stage`:** a library's sequence runs whichever stage a repository builds.
+- **Thresholds stay strings,** as the xtask had them: a ceiling reaches the tool as it was written, never as a
+  float formatted in the current locale.
+- **The fakes stay in the tests.** `FakeCommandRunner` and `FakeGate` are the library's test support, not its API;
+  a repository with a gate of its own tests it with a fake of its own, until one is wanted here.
+- **The library holds itself to its gates:** its own `xtask` runs stern4rust, dry4rust, crap4rust, twin4rust,
+  iceberg4rust and cargo-deny over it, and its commits carry its scores. Beggar never ran crap4rust, twin4rust,
+  iceberg4rust or dry4rust over its xtask; here they found it clean but for one near-duplicate,
+  `TwinGate::run` beside `SternGate::run`, which `dry4rust-baseline.json` records as inherited.
+
+Not in 0.2.0: gates for stingy4rust and ripe4rust, `cargo-shear`'s and the lock sync's gates, the
+dependency-boundary check, and the few lines of hook glue each `main.rs` still writes -- a scratch directory named,
+the message file read and written.
 
 ---
 
