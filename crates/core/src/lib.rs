@@ -17,3 +17,5 @@
 //! **Status: design.** This release holds the name and carries no API yet; the
 //! first release with one is 0.2.0. The plan is in the repository's
 //! `docs/DESIGN.md`.
+
+pub mod process;
