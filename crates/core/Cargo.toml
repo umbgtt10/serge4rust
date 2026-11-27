@@ -16,7 +16,6 @@ readme = "../../README.md"
 keywords = ["xtask", "quality-gates", "ci", "lint", "cargo"]
 categories = ["development-tools", "development-tools::build-utils", "development-tools::testing"]
 repository = "https://github.com/umbgtt10/serge4rust"
-homepage = "https://github.com/umbgtt10/serge4rust"
 autotests = false
 
 [dependencies]
