@@ -1,12 +1,14 @@
 # The library every repository's xtask takes its gates from. 0.1.0 held the
 # name; 0.2.0 is the first release with an API, taken from beggar's xtask;
-# 0.2.1 lets a repository's own gate fail in its own words.
+# 0.3.0 lets a repository's own gate fail in its own words and its runner hand
+# processes an environment, holds the commit-msg hook in one call, clears the
+# coverage data before it measures, and makes the failures non-exhaustive.
 #
-# `rust-version` measured at 0.2.0: the library builds, and its tests pass, on
-# 1.85.0. Measure it again whenever it reaches for a newer feature.
+# `rust-version` measured again at 0.3.0: the library builds, and its tests
+# pass, on 1.85.0. Measure it again whenever it reaches for a newer feature.
 [package]
 name = "serge4rust"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"
