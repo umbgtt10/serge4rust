@@ -171,6 +171,8 @@ fn to_string_of_uncovered_code_names_the_scope_and_why_it_matters() {
     // Arrange
     let failure = GateFailure::Uncovered {
         scope: String::from("the conformance tier alone"),
+        subject: String::from("beggar"),
+        reason: Some(String::from("every line is one the specification asks for")),
     };
 
     // Act
@@ -180,5 +182,24 @@ fn to_string_of_uncovered_code_names_the_scope_and_why_it_matters() {
     assert_eq!(
         shown,
         "the conformance tier alone leaves lines, regions or functions of beggar uncovered -- every line is one the specification asks for"
+    );
+}
+
+#[test]
+fn to_string_of_uncovered_code_without_a_reason_names_the_scope_and_the_subject() {
+    // Arrange
+    let failure = GateFailure::Uncovered {
+        scope: String::from("every tier"),
+        subject: String::from("serge4rust"),
+        reason: None,
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "every tier leaves lines, regions or functions of serge4rust uncovered"
     );
 }

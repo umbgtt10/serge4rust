@@ -36,6 +36,8 @@ pub enum GateFailure {
     RuleBroken,
     Uncovered {
         scope: String,
+        subject: String,
+        reason: Option<String>,
     },
     Unmirrored,
     Unreported {
@@ -76,9 +78,21 @@ impl fmt::Display for GateFailure {
             ),
             Self::Rejected { checks } => write!(formatter, "cargo-deny rejected: {checks}"),
             Self::RuleBroken => write!(formatter, "a house coding rule was broken"),
-            Self::Uncovered { scope } => write!(
+            Self::Uncovered {
+                scope,
+                subject,
+                reason: None,
+            } => write!(
                 formatter,
-                "{scope} leaves lines, regions or functions of beggar uncovered -- every line is one the specification asks for"
+                "{scope} leaves lines, regions or functions of {subject} uncovered"
+            ),
+            Self::Uncovered {
+                scope,
+                subject,
+                reason: Some(reason),
+            } => write!(
+                formatter,
+                "{scope} leaves lines, regions or functions of {subject} uncovered -- {reason}"
             ),
             Self::Unmirrored => write!(formatter, "source files without a mirrored test"),
             Self::Unreported {

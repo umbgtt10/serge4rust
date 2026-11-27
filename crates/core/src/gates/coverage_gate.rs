@@ -7,16 +7,19 @@ use crate::process::command_runner::CommandRunner;
 
 const BINARY: &str = "cargo-llvm-cov";
 
-// No line, region or function of beggar left uncovered: over every tier, and
-// over one tier alone -- the conformance tier, so that the crate holds nothing
-// the specification's vectors do not ask for
-// (P1-ADR-NoLineTheSpecificationDoesNotAskFor). One tier alone is its tests,
-// filtered by the module they live in.
+// No line, region or function of the packages measured left uncovered: over
+// every tier, or over one tier alone -- a repository's conformance tier, say,
+// so that its crate holds nothing its specification does not ask for. One tier
+// alone is its tests, filtered by the module they live in. What is measured,
+// and why every line of it counts, are the repository's words, said when the
+// gate fails.
 pub struct CoverageGate<'a> {
     runner: &'a dyn CommandRunner,
     manifest_path: String,
     packages: Vec<String>,
     tier: Option<String>,
+    subject: String,
+    reason: Option<String>,
 }
 
 impl<'a> CoverageGate<'a> {
@@ -25,12 +28,16 @@ impl<'a> CoverageGate<'a> {
         manifest_path: String,
         packages: Vec<String>,
         tier: Option<String>,
+        subject: String,
+        reason: Option<String>,
     ) -> Self {
         Self {
             runner,
             manifest_path,
             packages,
             tier,
+            subject,
+            reason,
         }
     }
 
@@ -79,6 +86,8 @@ impl Gate for CoverageGate<'_> {
             Some(0) => Ok(()),
             _ => Err(GateFailure::Uncovered {
                 scope: self.scope(),
+                subject: self.subject.clone(),
+                reason: self.reason.clone(),
             }),
         }
     }

@@ -6,12 +6,16 @@ use serge4rust::gates::coverage_gate::CoverageGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::gate_failure::GateFailure;
 
+const REASON: &str = "every line is one the specification asks for";
+
 fn every_tier(runner: &FakeCommandRunner) -> CoverageGate<'_> {
     CoverageGate::new(
         runner,
         String::from("Cargo.toml"),
         vec![String::from("beggar"), String::from("beggar-ladder")],
         None,
+        String::from("beggar"),
+        Some(String::from(REASON)),
     )
 }
 
@@ -21,6 +25,8 @@ fn one_tier(runner: &FakeCommandRunner) -> CoverageGate<'_> {
         String::from("Cargo.toml"),
         vec![String::from("beggar"), String::from("beggar-ladder")],
         Some(String::from("conformance")),
+        String::from("beggar"),
+        Some(String::from(REASON)),
     )
 }
 
@@ -96,6 +102,33 @@ fn run_of_one_tier_runs_its_tests_alone() {
     );
 }
 
+// What is uncovered, and why it matters, are the repository's words: one
+// without a reason to give names what it measures and stops there.
+#[test]
+fn run_with_a_non_zero_exit_code_and_no_reason_names_the_subject_alone() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_streaming_code(Some(1));
+    let gate = CoverageGate::new(
+        &runner,
+        String::from("Cargo.toml"),
+        vec![String::from("serge4rust")],
+        None,
+        String::from("serge4rust"),
+        None,
+    );
+
+    // Act
+    let result = gate.run();
+
+    // Assert
+    assert_eq!(
+        result.map_err(|failure| failure.to_string()),
+        Err(String::from(
+            "every tier leaves lines, regions or functions of serge4rust uncovered"
+        ))
+    );
+}
+
 #[test]
 fn run_with_a_non_zero_exit_code_reports_what_the_tier_leaves_uncovered() {
     // Arrange
@@ -109,6 +142,8 @@ fn run_with_a_non_zero_exit_code_reports_what_the_tier_leaves_uncovered() {
         result,
         Err(GateFailure::Uncovered {
             scope: String::from("the conformance tier alone"),
+            subject: String::from("beggar"),
+            reason: Some(String::from(REASON)),
         })
     );
 }
