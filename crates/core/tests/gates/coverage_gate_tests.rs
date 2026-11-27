@@ -63,9 +63,12 @@ fn run_asks_llvm_cov_to_fail_on_any_line_region_or_function_left_uncovered() {
     let _ = every_tier(&runner).run();
 
     // Assert
-    assert_eq!(runner.programs(), vec![String::from("cargo")]);
     assert_eq!(
-        runner.calls()[0],
+        runner.programs(),
+        vec![String::from("cargo"), String::from("cargo")]
+    );
+    assert_eq!(
+        runner.calls()[1],
         [
             "llvm-cov",
             "--manifest-path",
@@ -86,6 +89,30 @@ fn run_asks_llvm_cov_to_fail_on_any_line_region_or_function_left_uncovered() {
     );
 }
 
+// cargo-llvm-cov merges every test binary it finds under its target
+// directory into the report. Binaries another compiler left there -- before a
+// toolchain change -- count a file's regions twice and report lines no test
+// misses as missed; they are removed before anything is measured.
+#[test]
+fn run_clears_the_coverage_data_before_it_measures() {
+    // Arrange
+    let runner = FakeCommandRunner::new();
+
+    // Act
+    let _ = every_tier(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (runner.calls()[0].clone(), runner.calls().len()),
+        (
+            ["llvm-cov", "clean", "--manifest-path", "Cargo.toml"]
+                .map(String::from)
+                .to_vec(),
+            2
+        )
+    );
+}
+
 #[test]
 fn run_of_one_tier_runs_its_tests_alone() {
     // Arrange
@@ -95,10 +122,31 @@ fn run_of_one_tier_runs_its_tests_alone() {
     let _ = one_tier(&runner).run();
 
     // Assert
-    let args = &runner.calls()[0];
+    let args = &runner.calls()[1];
     assert_eq!(
         args[args.len() - 2..],
         [String::from("--"), String::from("conformance::")]
+    );
+}
+
+// A clean that fails leaves the old data where the report would read it, so
+// nothing is measured: the gate could not run.
+#[test]
+fn run_with_a_clean_that_fails_reports_it_could_not_run_and_measures_nothing() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_streaming_codes(&[Some(1)]);
+
+    // Act
+    let result = every_tier(&runner).run();
+
+    // Assert
+    assert_eq!(
+        (result.clone(), runner.calls().len()),
+        (Err(GateFailure::CouldNotRun { exit_code: Some(1) }), 1)
+    );
+    assert_eq!(
+        result.map_err(|failure| failure.to_string()),
+        Err(String::from("could not run, exit code Some(1)"))
     );
 }
 
@@ -107,7 +155,7 @@ fn run_of_one_tier_runs_its_tests_alone() {
 #[test]
 fn run_with_a_non_zero_exit_code_and_no_reason_names_the_subject_alone() {
     // Arrange
-    let runner = FakeCommandRunner::new().with_streaming_code(Some(1));
+    let runner = FakeCommandRunner::new().with_streaming_codes(&[Some(0), Some(1)]);
     let gate = CoverageGate::new(
         &runner,
         String::from("Cargo.toml"),
@@ -132,7 +180,7 @@ fn run_with_a_non_zero_exit_code_and_no_reason_names_the_subject_alone() {
 #[test]
 fn run_with_a_non_zero_exit_code_reports_what_the_tier_leaves_uncovered() {
     // Arrange
-    let runner = FakeCommandRunner::new().with_streaming_code(Some(1));
+    let runner = FakeCommandRunner::new().with_streaming_codes(&[Some(0), Some(1)]);
 
     // Act
     let result = one_tier(&runner).run();

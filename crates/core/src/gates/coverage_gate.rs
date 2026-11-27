@@ -13,6 +13,14 @@ const BINARY: &str = "cargo-llvm-cov";
 // alone is its tests, filtered by the module they live in. What is measured,
 // and why every line of it counts, are the repository's words, said when the
 // gate fails.
+//
+// The coverage data an earlier run left is cleared first: cargo-llvm-cov
+// merges every test binary under its target directory into the report, and
+// binaries another compiler built there before a toolchain change count a
+// file's regions twice, reporting lines no test misses as missed. The whole
+// directory goes, not `--workspace`'s part of it: that part is what the
+// current cargo's own layout names, and binaries built under another layout
+// -- 1.99's beside 1.100's -- survive it.
 pub struct CoverageGate<'a> {
     runner: &'a dyn CommandRunner,
     manifest_path: String,
@@ -41,6 +49,19 @@ impl<'a> CoverageGate<'a> {
         }
     }
 
+    fn cleared(&self) -> Result<(), GateFailure> {
+        let args = vec![
+            String::from("llvm-cov"),
+            String::from("clean"),
+            String::from("--manifest-path"),
+            self.manifest_path.clone(),
+        ];
+        match self.runner.run_streaming("cargo", &args)? {
+            Some(0) => Ok(()),
+            code => Err(GateFailure::CouldNotRun { exit_code: code }),
+        }
+    }
+
     fn scope(&self) -> String {
         match &self.tier {
             Some(tier) => format!("the {tier} tier alone"),
@@ -60,6 +81,7 @@ impl Gate for CoverageGate<'_> {
                 binary: String::from(BINARY),
             });
         }
+        self.cleared()?;
         let mut args = vec![
             String::from("llvm-cov"),
             String::from("--manifest-path"),

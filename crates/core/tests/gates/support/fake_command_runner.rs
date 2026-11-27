@@ -13,6 +13,7 @@ pub struct FakeCommandRunner {
     available: bool,
     launches: bool,
     streaming_code: Option<i32>,
+    streaming_codes: RefCell<VecDeque<Option<i32>>>,
     capturing_code: Option<i32>,
     capturing_codes: RefCell<VecDeque<Option<i32>>>,
     stdout: String,
@@ -27,6 +28,7 @@ impl FakeCommandRunner {
             available: true,
             launches: true,
             streaming_code: Some(0),
+            streaming_codes: RefCell::new(VecDeque::new()),
             capturing_code: Some(0),
             capturing_codes: RefCell::new(VecDeque::new()),
             stdout: String::new(),
@@ -66,6 +68,14 @@ impl FakeCommandRunner {
     pub fn with_streaming_code(mut self, streaming_code: Option<i32>) -> Self {
         self.streaming_code = streaming_code;
         self.capturing_code = streaming_code;
+        self
+    }
+
+    // One exit code per streaming call, in order, for a gate that streams more
+    // than one command; once they run out, every call gets
+    // `with_streaming_code`'s answer.
+    pub fn with_streaming_codes(self, codes: &[Option<i32>]) -> Self {
+        *self.streaming_codes.borrow_mut() = codes.iter().copied().collect();
         self
     }
 
@@ -116,7 +126,11 @@ impl CommandRunner for FakeCommandRunner {
 
     fn run_streaming(&self, program: &str, args: &[String]) -> Result<Option<i32>, LaunchFailure> {
         self.record(program, args)?;
-        Ok(self.streaming_code)
+        Ok(self
+            .streaming_codes
+            .borrow_mut()
+            .pop_front()
+            .unwrap_or(self.streaming_code))
     }
 
     fn run_capturing(
