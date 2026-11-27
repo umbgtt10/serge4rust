@@ -4,7 +4,7 @@
 use serge4rust::crap::crap_report_parser::CrapReportParser;
 
 const CLEAN_REPORT: &str = r#"{
-  "scope_name": "cargo-iceberg4rust",
+  "scope_name": "widget",
   "total_functions": 77,
   "crappy_functions": 0,
   "crappy_percent": 0.0,
@@ -14,6 +14,19 @@ const CLEAN_REPORT: &str = r#"{
 
 fn report_with_preamble() -> String {
     format!("running 3 tests\ntest a ... ok\n\ntest result: ok.\n\n{CLEAN_REPORT}")
+}
+
+#[test]
+fn default_finds_the_report_as_new_does() {
+    // Arrange
+    let stdout = report_with_preamble();
+
+    // Act
+    let parser: CrapReportParser = Default::default();
+    let report = parser.parse(&stdout).expect("the report is found");
+
+    // Assert
+    assert_eq!(report.total_functions(), 77);
 }
 
 #[test]

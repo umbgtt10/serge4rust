@@ -1,14 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {
-      "kind": "near",
-      "fingerprint": "01936ee339fd48a0",
-      "members": 2,
-      "names": [
-        "<TwinGate as Gate>::run",
-        "<SternGate as Gate>::run"
-      ]
-    }
-  ]
+  "entries": []
 }

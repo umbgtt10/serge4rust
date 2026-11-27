@@ -35,6 +35,18 @@ fn to_string_of_a_failed_command_names_it_and_carries_its_stderr() {
 }
 
 #[test]
+fn to_string_of_a_launch_failure_is_the_launchs() {
+    // Arrange
+    let failure = ScoreFailure::Launch(LaunchFailure::new("git", "no such program"));
+
+    // Act
+    let text = failure.to_string();
+
+    // Assert
+    assert_eq!(text, "failed to launch git: no such program");
+}
+
+#[test]
 fn to_string_of_an_unreadable_report_names_the_tool_and_why() {
     // Arrange
     let failure = ScoreFailure::Unreadable {

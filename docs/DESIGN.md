@@ -1,7 +1,8 @@
 # serge4rust: the plan
 
-Status: **0.2.0 built**, from beggar's xtask, the pilot. Beggar runs on it; the other repositories still carry
-their copies.
+Status: **0.3.0 built**: 0.2.0 from beggar's xtask, the pilot, and 0.3.0 for faction, the hook in one call, the
+coverage gate on clean data and the failures non-exhaustive. Beggar and cartel run on 0.2, faction moves onto
+0.3; the other repositories still carry their copies.
 
 ---
 
@@ -67,7 +68,7 @@ Not in 0.2.0: gates for stingy4rust and ripe4rust, `cargo-shear`'s and the lock 
 dependency-boundary check, and the few lines of hook glue each `main.rs` still writes -- a scratch directory named,
 the message file read and written.
 
-Decided for 0.3, at the owner's word (2026-11-27):
+Decided for 0.3, at the owner's word (2026-11-27), and done in 0.3.0:
 
 - **The hook glue moves in:** the scratch directory, and the message file read and written, so a repository's
   `commit-msg` support is one call.
@@ -75,6 +76,41 @@ Decided for 0.3, at the owner's word (2026-11-27):
 - **The near-duplicate goes:** `TwinGate::run` and `SternGate::run` share one shape; once it is removed, nothing
   in `dry4rust-baseline.json` remains. The floor stays 25, the `*4rust` tools' own.
 - **Neutral fixtures:** the moved tests name beggar's packages; they will name packages of no repository.
+- **Kept as decided:** `Stage`, not `Stage2`; the fakes stay test support until a repository wants them.
+
+---
+
+## 0.3.0: what the next repositories need
+
+Built on 2026-11-27. 0.2.1, written for faction and never released, is part of it.
+
+- **A repository's own gates fail in their own words.** Faction, the third repository to move, has gates no other
+  repository runs -- its chaos binary, its system tests under slotgate -- which stay in its `xtask`, as the gates
+  only one repository has do. They implement `Gate` against the `CommandRunner` and run in `Stage`;
+  `GateFailure::Own { reason }` carries their failure, said exactly as they give it. The repository keeps its own
+  failure type, with its own tests, and turns it into this one; `Stage` names the gate before it.
+- **The failures are non-exhaustive:** `GateFailure`, `ScoreFailure`, `ReportFailure` and `HookFailure`, so a way
+  to fail added later breaks no repository; a `match` outside the crate carries a wildcard arm. Adding `Own` to an
+  exhaustive enum was breaking, and so is this, once: hence 0.3.0. `StageFailure` and `LaunchFailure` are structs
+  with private fields and needed nothing.
+- **The runner hands processes an environment:** `SystemCommandRunner::with_environment`, beside `new()`, taken
+  from faction's copy with its tests, so faction drops the copy.
+- **The hook glue moved in:** `ScoringHook::new(&runner, directory, crates).run(message_file)` is a `commit-msg`
+  hook's work -- the scratch directory under the temp dir, the scoring, the message file read and written, or the
+  block printed -- with `HookFailure` saying what `main.rs` said. A repository's hook support is the runner and that
+  call. Checked byte for byte against the glue it replaces.
+- **Coverage is measured from clean data.** `CoverageGate` runs `cargo llvm-cov clean` before its report: after a
+  toolchain change, test binaries the other compiler left were merged into the report and read as missed
+  coverage, as beggar met on 2026-11-27. `--workspace` was not enough: it leaves the binaries of a cargo whose
+  layout differs, 1.99's beside 1.100's; the whole coverage directory goes, the dependencies built again.
+- **Coverage over the library itself:** 97.74% of regions, 97.37% of functions, 98.97% of lines at the start,
+  100% of each now, held by `CoverageGate` in its own stage 2. To reach the runner's lookup with no `PATH` at all,
+  which no test can unset safely, the lookup is a struct of its own, `SearchPath`, handed its directories.
+- **The near-duplicate is gone:** `TwinGate::run` and `SternGate::run` share `CargoSubcommand`, a struct with one
+  method; dry4rust finds nothing at the floor of 25, and the baseline records nothing. The file stays: the gate
+  reads it, and dry4rust refuses a baseline that is not there.
+- **Neutral fixtures:** the tests name packages of no repository -- `widget`, `widget-harness`, crates `core` and
+  `model` -- where they named beggar's.
 - **Kept as decided:** `Stage`, not `Stage2`; the fakes stay test support until a repository wants them.
 
 ---

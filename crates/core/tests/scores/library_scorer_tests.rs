@@ -8,8 +8,7 @@ use serge4rust::scores::library_scorer::LibraryScorer;
 use serge4rust::scores::score_failure::ScoreFailure;
 use serge4rust::scores::score_sheet::ScoreSheet;
 
-const LISTING: &str =
-    "crates/core/src/lib.rs\0crates/core/Cargo.toml\0crates/spec-model/src/model.rs\0";
+const LISTING: &str = "crates/core/src/lib.rs\0crates/core/Cargo.toml\0crates/model/src/model.rs\0";
 
 fn answering_two_crates() -> FakeCommandRunner {
     FakeCommandRunner::new().with_replies(&[
@@ -27,7 +26,7 @@ fn arguments(args: &[&str]) -> Vec<String> {
 }
 
 fn library() -> Vec<String> {
-    vec![String::from("core"), String::from("spec-model")]
+    vec![String::from("core"), String::from("model")]
 }
 
 #[test]
@@ -48,7 +47,7 @@ fn score_exports_the_staged_library_files_then_scores_each_crate_there() {
     assert_eq!(
         runner.calls()[..4],
         [
-            arguments(&["ls-files", "-z", "--", "crates/core", "crates/spec-model"]),
+            arguments(&["ls-files", "-z", "--", "crates/core", "crates/model"]),
             arguments(&[
                 "checkout-index",
                 "--force",
@@ -56,13 +55,37 @@ fn score_exports_the_staged_library_files_then_scores_each_crate_there() {
                 "--",
                 "crates/core/src/lib.rs",
                 "crates/core/Cargo.toml",
-                "crates/spec-model/src/model.rs",
+                "crates/model/src/model.rs",
             ]),
             arguments(&["grip4rust", "--json", "/scratch/crates/core"]),
             arguments(&["braintax4rust", "--json", "/scratch/crates/core"]),
         ]
     );
     assert_eq!(runner.programs()[..3], ["git", "git", "cargo"]);
+}
+
+#[test]
+fn score_of_a_failing_braintax_names_its_command_with_what_it_said() {
+    // Arrange
+    let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(0), Some(0), Some(1)]);
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
+
+    // Act
+    let scored = scorer.score();
+
+    // Assert
+    assert_eq!(
+        scored.err(),
+        Some(ScoreFailure::CommandFailed {
+            command: String::from("cargo braintax4rust --json /scratch/crates/core"),
+            stderr: String::new(),
+        })
+    );
 }
 
 #[test]
@@ -158,6 +181,37 @@ fn score_of_a_runner_that_cannot_launch_fails_with_the_launch() {
     );
 }
 
+// A library that could not be exported is not scored at all: what the scratch
+// directory holds would not be what is staged.
+#[test]
+fn score_of_an_export_that_fails_names_it_and_scores_nothing() {
+    // Arrange
+    let runner = answering_two_crates().with_capturing_codes(&[Some(0), Some(1)]);
+    let scorer = LibraryScorer::new(
+        &runner,
+        String::from("/scratch"),
+        String::from("crates"),
+        library(),
+    );
+
+    // Act
+    let scored = scorer.score();
+
+    // Assert
+    assert_eq!(
+        (scored.err(), runner.calls().len()),
+        (
+            Some(ScoreFailure::CommandFailed {
+                command: String::from(
+                    "git checkout-index --force --prefix=/scratch/ -- crates/core/src/lib.rs crates/core/Cargo.toml crates/model/src/model.rs"
+                ),
+                stderr: String::new(),
+            }),
+            2
+        )
+    );
+}
+
 #[test]
 fn score_scores_each_library_crate_as_staged() {
     // Arrange
@@ -184,7 +238,7 @@ fn score_scores_each_library_crate_as_staged() {
                 braintax: 844.21,
             },
             CrateScore {
-                name: String::from("spec-model"),
+                name: String::from("model"),
                 grip: 4.05,
                 braintax: 27.65,
             },

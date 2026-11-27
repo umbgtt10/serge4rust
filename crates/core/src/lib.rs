@@ -19,7 +19,8 @@
 //!   iceberg4rust, cargo-deny.
 //! - [`crap`]: crap4rust's JSON report, found behind its test run's output.
 //! - [`scores`]: the commit scoring -- grip and braintax of the staged
-//!   library, written into a commit message for a `commit-msg` hook.
+//!   library, written into a commit message by `ScoringHook`, a `commit-msg`
+//!   hook's one call.
 //!
 //! Whatever repositories set differently -- packages, thresholds, baselines,
 //! floors, the library's directory, the words a coverage failure adds -- is a

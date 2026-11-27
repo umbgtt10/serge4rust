@@ -4,25 +4,36 @@
 use crate::process::command_outcome::CommandOutcome;
 use crate::process::command_runner::CommandRunner;
 use crate::process::launch_failure::LaunchFailure;
-use std::env::consts::EXE_SUFFIX;
-use std::env::split_paths;
+use crate::process::search_path::SearchPath;
 use std::env::var_os;
-use std::path::PathBuf;
 use std::process::Command;
 
-pub struct SystemCommandRunner;
+// The operating system's processes, each started with the environment it
+// inherits and, beside it, the variables this runner was given: a value a
+// repository hands every process it starts -- the name of a run whose logs
+// they write, say -- reaches them that way, with no variable of this
+// process's own set.
+pub struct SystemCommandRunner {
+    environment: Vec<(String, String)>,
+}
 
 impl SystemCommandRunner {
     pub fn new() -> Self {
-        Self
+        Self::with_environment(Vec::new())
     }
 
-    fn locate(binary_name: &str) -> Option<PathBuf> {
-        let exe_name = format!("{binary_name}{EXE_SUFFIX}");
-        let path_var = var_os("PATH")?;
-        split_paths(&path_var)
-            .map(|directory| directory.join(&exe_name))
-            .find(|candidate| candidate.is_file())
+    pub fn with_environment(environment: Vec<(String, String)>) -> Self {
+        Self { environment }
+    }
+
+    fn command(&self, program: &str, args: &[String]) -> Command {
+        let mut command = Command::new(program);
+        command.args(args).envs(
+            self.environment
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.as_str())),
+        );
+        command
     }
 }
 
@@ -34,12 +45,13 @@ impl Default for SystemCommandRunner {
 
 impl CommandRunner for SystemCommandRunner {
     fn is_available(&self, binary_name: &str) -> bool {
-        Self::locate(binary_name).is_some()
+        SearchPath::new(var_os("PATH"))
+            .locate(binary_name)
+            .is_some()
     }
 
     fn run_streaming(&self, program: &str, args: &[String]) -> Result<Option<i32>, LaunchFailure> {
-        Command::new(program)
-            .args(args)
+        self.command(program, args)
             .status()
             .map(|status| status.code())
             .map_err(|error| LaunchFailure::new(program, &error.to_string()))
@@ -50,8 +62,8 @@ impl CommandRunner for SystemCommandRunner {
         program: &str,
         args: &[String],
     ) -> Result<CommandOutcome, LaunchFailure> {
-        let output = Command::new(program)
-            .args(args)
+        let output = self
+            .command(program, args)
             .output()
             .map_err(|error| LaunchFailure::new(program, &error.to_string()))?;
 

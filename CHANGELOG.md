@@ -4,6 +4,84 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-27
+
+What the next repositories need to move onto serge4rust, and what beggar's and cartel's `main.rs` still repeated,
+held here; and the failures made non-exhaustive, which is why this is 0.3.0 and not 0.2.1. 0.2.1 was never
+released: `GateFailure::Own`, all it held, is part of this release.
+
+#### Added
+- `GateFailure::Own { reason }`: the failure of a gate a repository has of its own -- faction's chaos binary, its
+  system tests under slotgate -- said in its words, exactly as it gives them. The repository keeps its own failure
+  type and turns it into this one, its `Display` the reason; `Stage` names the gate before it, as it names every
+  gate.
+- `SystemCommandRunner::with_environment(Vec<(String, String)>)`, beside `new()`: every process the runner starts,
+  streamed or captured, gets those variables beside the environment it inherits. Taken from faction's xtask, with
+  its three tests. `new()` hands no variable, as before.
+- `scores::scoring_hook::ScoringHook`: a `commit-msg` hook's work in one call,
+  `ScoringHook::new(&runner, directory, crates).run(message_file)` -- the library's crates scored as staged in a
+  scratch directory of the process's own under the temp dir, removed again whether or not the scoring succeeded,
+  and the block written into the message file above its trailers, or printed when no file is given. It fails with
+  `scores::hook_failure::HookFailure`, in the words every repository's `main.rs` used: the scoring's own,
+  `could not read <file>: <reason>`, `could not write <file>: <reason>`. The scratch directory is
+  `scores::scratch_directory::ScratchDirectory`, named `xtask-grip-braintax-<pid>` as before. Checked byte for byte
+  against the glue it replaces: the same block, placement, printing and words.
+- `gates::cargo_subcommand::CargoSubcommand`: a cargo subcommand streamed over a manifest's packages once its
+  binary, `cargo-<subcommand>`, is found installed, answering its exit code for the gate to judge. `SternGate` and
+  `TwinGate` are built on it; a repository's own gate can be.
+- `process::search_path::SearchPath`: the directories a program is looked for in, in order, none finding nothing.
+  `SystemCommandRunner::is_available` asks it of the `PATH`, finding what it found before.
+- The library holds itself to every line, region and function: `CoverageGate` runs in its own stage 2, and its
+  tests cover the library entirely.
+
+#### Changed
+- `CoverageGate` clears the coverage data before it measures: `cargo llvm-cov clean --manifest-path <manifest>`,
+  streamed, then the report. cargo-llvm-cov merges every test binary under `target/llvm-cov-target` into its
+  report, and after a toolchain change the other compiler's binaries count a file's regions twice and report lines
+  no test misses as missed. The whole directory goes: `clean --workspace` hands the work to the running cargo's
+  `cargo clean --package`, which knows only its own layout, and leaves the binaries a cargo of another layout built
+  -- 1.99's beside 1.100's. A clean that fails is `GateFailure::CouldNotRun`, and nothing is measured. Each
+  coverage run builds the dependencies again under `target/llvm-cov-target`.
+- `SternGate` and `TwinGate` run through `CargoSubcommand`: the same commands, verdicts and words. The
+  near-duplicate their `run` shared is gone, and `dry4rust-baseline.json` records nothing.
+- The tests' fixtures name packages of no repository.
+- `homepage` is gone from the manifest: it repeated the repository's URL, which cargo 1.100.0 warns of.
+
+#### Breaking
+- `GateFailure`, `ScoreFailure` and `ReportFailure` are `#[non_exhaustive]`, as is the new `HookFailure`: a `match`
+  on one of them outside the crate needs a wildcard arm. A variant added from now on breaks no repository.
+  `StageFailure` and `LaunchFailure` are structs with private fields, built through `new`, and already were.
+- `GateFailure` has a variant more, `Own`.
+
+#### Migrating from 0.2
+1. Take `serge4rust = "0.3"`.
+2. A `match` on `GateFailure`, `ScoreFailure` or `ReportFailure` outside the crate gets a wildcard arm,
+   `_ => ...`. `matches!`, `assert_eq!` and building a variant need nothing. None of beggar's, cartel's or faction's
+   xtasks has such a match.
+3. The hook: `grip_braintax()` is the runner and one call, and `main` prints its failure as it did,
+   `grip-braintax: {reason}`:
+
+   ```rust
+   use serge4rust::scores::hook_failure::HookFailure;
+   use serge4rust::scores::scoring_hook::ScoringHook;
+
+   fn grip_braintax() -> Result<(), HookFailure> {
+       let runner = SystemCommandRunner::new();
+       ScoringHook::new(
+           &runner,
+           String::from(LIBRARY_DIRECTORY),
+           vec![String::from(LIBRARY_CORE), String::from(LIBRARY_SPEC_MODEL)],
+       )
+       .run(args().nth(2))
+   }
+   ```
+
+   The imports only the old glue used go: `LibraryScorer`, `MessageScoring`, `std::env::temp_dir`,
+   `std::fs::read_to_string`, `std::fs::remove_dir_all`, `std::fs::write`, `std::process::id`.
+4. Coverage: nothing to change. The gate clears the data first, so a coverage run builds the dependencies again.
+5. A copy of the system runner kept to hand processes an environment goes: `SystemCommandRunner::new()` for none,
+   `SystemCommandRunner::with_environment(vec![...])` for some.
+
 ## [0.2.0] — 2026-11-27
 
 The first release with an API: the drill beggar's xtask ran, held once. Taken from beggar's xtask at beggar main

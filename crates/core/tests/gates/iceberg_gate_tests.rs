@@ -3,13 +3,15 @@
 
 use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::process::launch_failure::LaunchFailure;
 
 fn gate(runner: &FakeCommandRunner) -> IcebergGate<'_> {
     IcebergGate::new(
         runner,
         String::from("Cargo.toml"),
-        vec![String::from("beggar")],
+        vec![String::from("widget")],
         String::from("5"),
     )
 }
@@ -45,6 +47,24 @@ fn run_passes_the_threshold_through_unchanged() {
     assert!(call.contains(&String::from("--threshold")));
     assert!(call.contains(&String::from("5")));
     assert_eq!(runner.programs(), vec![String::from("cargo")]);
+}
+
+#[test]
+fn run_with_a_tool_that_cannot_launch_fails_with_the_launch() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_launch_failure();
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(
+        result,
+        Err(GateFailure::Launch(LaunchFailure::new(
+            "cargo",
+            "refused by the fake"
+        )))
+    );
 }
 
 #[test]

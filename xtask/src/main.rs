@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use serge4rust::crap::crap_report_parser::CrapReportParser;
+use serge4rust::gates::coverage_gate::CoverageGate;
 use serge4rust::gates::crap_gate::CrapGate;
 use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
@@ -11,17 +12,12 @@ use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stern_gate::SternGate;
 use serge4rust::gates::twin_gate::TwinGate;
 use serge4rust::process::system_command_runner::SystemCommandRunner;
-use serge4rust::scores::library_scorer::LibraryScorer;
-use serge4rust::scores::message_scoring::MessageScoring;
+use serge4rust::scores::hook_failure::HookFailure;
+use serge4rust::scores::scoring_hook::ScoringHook;
 use std::env::args;
-use std::env::temp_dir;
-use std::fs::read_to_string;
-use std::fs::remove_dir_all;
-use std::fs::write;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::process::id;
 
 const LIBRARY_CRATE: &str = "core";
 const LIBRARY_DIRECTORY: &str = "crates";
@@ -55,26 +51,14 @@ fn main() -> ExitCode {
 // The library's crate, crates/core, scored as staged, for the commit-msg hook
 // in .githooks/: given the message's file, the scores are written into it,
 // above its trailers; given none, they are printed.
-fn grip_braintax() -> Result<(), String> {
-    let scratch = temp_dir().join(format!("xtask-grip-braintax-{}", id()));
+fn grip_braintax() -> Result<(), HookFailure> {
     let runner = SystemCommandRunner::new();
-    let scored = LibraryScorer::new(
+    ScoringHook::new(
         &runner,
-        scratch.to_string_lossy().into_owned(),
         String::from(LIBRARY_DIRECTORY),
         vec![String::from(LIBRARY_CRATE)],
     )
-    .score();
-    let _ = remove_dir_all(&scratch);
-    let block = scored.map_err(|failure| failure.to_string())?.render();
-    let Some(path) = args().nth(2) else {
-        println!("{block}");
-        return Ok(());
-    };
-    let message =
-        read_to_string(&path).map_err(|error| format!("could not read {path}: {error}"))?;
-    write(&path, MessageScoring::new(block).applied_to(&message))
-        .map_err(|error| format!("could not write {path}: {error}"))
+    .run(args().nth(2))
 }
 
 fn run_stage2() -> ExitCode {
@@ -92,12 +76,13 @@ fn run_stage2() -> ExitCode {
 
     // Second, for the same reason stern4rust is first: removing a duplicate
     // moves code between files, which changes what the gates behind it measure.
-    // The library's source, what dry4rust.toml leaves in, against a baseline of
-    // what was already duplicated when the code arrived from beggar's xtask.
-    // The floor is the 25 the *4rust tools use, the family this library gates:
-    // above it the library holds code units enough to measure, and below it
-    // what repeats is the one-line labels and accessors the Gate trait and the
-    // records dictate.
+    // The library's source, what dry4rust.toml leaves in, against a baseline
+    // that records nothing: the one near-duplicate that came with the code from
+    // beggar's xtask is gone, and the file stays because the gate reads it --
+    // dry4rust refuses a baseline that is not there. The floor is the 25 the
+    // *4rust tools use, the family this library gates: above it the library
+    // holds code units enough to measure, and below it what repeats is the
+    // one-line labels and accessors the Gate trait and the records dictate.
     let root = workspace_root();
     let dry = DryGate::new(
         &runner,
@@ -117,6 +102,17 @@ fn run_stage2() -> ExitCode {
         library.clone(),
         String::from(CRAP_THRESHOLD),
     );
+    // Every line, region and function of the library, over all of its tests:
+    // the gates every repository runs are held to what the repositories hold
+    // their own libraries to.
+    let coverage = CoverageGate::new(
+        &runner,
+        manifest_path.clone(),
+        library.clone(),
+        None,
+        String::from(LIBRARY_PACKAGE),
+        None,
+    );
     let twin = TwinGate::new(&runner, manifest_path.clone(), library.clone());
     // Last in stage 2: its advisories change without the code changing (see DenyGate).
     let deny = DenyGate::new(&runner, manifest_path.clone(), DENY_FETCH_ATTEMPTS);
@@ -127,7 +123,7 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &twin, &iceberg, &deny];
+    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &coverage, &twin, &iceberg, &deny];
 
     match Stage::new(gates).run() {
         Ok(()) => {

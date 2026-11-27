@@ -32,7 +32,8 @@ stage1:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# House rules, duplication, CRAP, mirrored tests, file risk and dependencies,
-# in that order, run by the library over itself: see xtask/src/main.rs.
+# House rules, duplication, CRAP, coverage, mirrored tests, file risk and
+# dependencies, in that order, run by the library over itself: see
+# xtask/src/main.rs.
 stage2:
     cargo xtask stage2
