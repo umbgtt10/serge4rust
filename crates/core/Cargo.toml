@@ -16,6 +16,8 @@ homepage = "https://github.com/umbgtt10/serge4rust"
 autotests = false
 
 [dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
 
 [lib]
 name = "serge4rust"

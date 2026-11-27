@@ -18,4 +18,5 @@
 //! first release with one is 0.2.0. The plan is in the repository's
 //! `docs/DESIGN.md`.
 
+pub mod crap;
 pub mod process;
