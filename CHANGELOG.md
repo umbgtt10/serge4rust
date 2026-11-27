@@ -4,9 +4,7 @@ The crate's versions.
 
 ## [Unreleased]
 
-## [0.2.0] — unreleased
-
-### Not yet published
+## [0.2.0] — 2026-11-27
 
 The first release with an API: the drill beggar's xtask ran, held once. Taken from beggar's xtask at beggar main
 f1e6f7a, the pilot repository, with its tests -- every one of its 121 passes here under the same name -- and made

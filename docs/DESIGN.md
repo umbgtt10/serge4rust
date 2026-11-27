@@ -67,6 +67,16 @@ Not in 0.2.0: gates for stingy4rust and ripe4rust, `cargo-shear`'s and the lock 
 dependency-boundary check, and the few lines of hook glue each `main.rs` still writes -- a scratch directory named,
 the message file read and written.
 
+Decided for 0.3, at the owner's word (2026-11-27):
+
+- **The hook glue moves in:** the scratch directory, and the message file read and written, so a repository's
+  `commit-msg` support is one call.
+- **Coverage over the library itself,** measured first, then held in its own stage 2.
+- **The near-duplicate goes:** `TwinGate::run` and `SternGate::run` share one shape; once it is removed, nothing
+  in `dry4rust-baseline.json` remains. The floor stays 25, the `*4rust` tools' own.
+- **Neutral fixtures:** the moved tests name beggar's packages; they will name packages of no repository.
+- **Kept as decided:** `Stage`, not `Stage2`; the fakes stay test support until a repository wants them.
+
 ---
 
 ## ripe4rust
