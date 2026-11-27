@@ -1,0 +1,152 @@
+# serge4rust
+
+## Meaning
+
+`serge4rust` is the house's quality gates as a library: the machinery every
+repository's `xtask` runs -- the `Gate` trait, the staged sequence, the command
+runner and the failures they report -- a configurable gate for each tool, and
+the commit scoring and its hook support. A repository's `xtask` keeps only its
+`main.rs`: which gates its stages run, in what order, and its constants.
+
+`docs/DESIGN.md` holds the plan and is authoritative. Read it before changing
+anything.
+
+## Boundary Rule
+
+This repository is **SELF-CONTAINED**.
+
+The LLM **SHALL NOT cross its boundaries without asking**.
+
+That means:
+- do not inspect, edit, or rely on files outside `serge4rust/` unless the user explicitly asks
+- do not pull assumptions from sibling repositories or crates
+- do not propose cross-repository changes by default
+
+The repositories that take their gates from serge4rust are its users, not its
+code: a change they need is made here, released, and taken there in a change of
+their own.
+
+## Quality Gates
+
+### Mandatory after every change
+
+Run:
+
+`just stage1`
+`just stage2`
+
+If either gate is not green, the work is not complete.
+
+Stage 1 is formatting, clippy over every target and tests -- cargo built-ins
+only, so it works on a fresh checkout with none of the house tools installed.
+
+Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
+over itself -- stern4rust, dry4rust against `dry4rust-baseline.json`,
+crap4rust, twin4rust, iceberg4rust and cargo-deny, in that order. A gate this
+library provides is a gate it holds itself to. stern runs over `serge4rust`
+**and** `xtask`; the rest over the library, `serge4rust`. dry4rust scans
+`crates/`, what `dry4rust.toml` leaves in, at the floor of 25 the *4rust tools
+use; its baseline holds one group, `TwinGate::run` and `SternGate::run`, the
+near-duplicate that came with the code from beggar's xtask. Re-record it only
+to drop groups that are gone, at the same floor:
+`cargo dry4rust --path "$PWD" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
+
+`cargo install just`
+`cargo install cargo-stern4rust`
+`cargo install cargo-dry4rust`
+`cargo install cargo-crap4rust`
+`cargo install cargo-llvm-cov`
+`cargo install cargo-twin4rust`
+`cargo install cargo-iceberg4rust`
+`cargo install --locked cargo-deny`
+
+### Every commit carries the library's scores
+
+Every commit message carries the grip and braintax of the library's crate,
+`core` under `crates/`, and their ratio, scored as the commit stages it, as
+beggar's does. `.githooks/commit-msg` runs `cargo xtask grip-braintax` on the
+message's file, which writes the scores in as a paragraph of their own above
+the trailers, under a title naming the releases of `cargo-grip4rust` and
+`cargo-braintax4rust` -- scores of different releases do not compare. The files
+under it that the index holds are exported into a scratch directory and scored
+there, so nothing unstaged counts. An amend scores again, in place of the
+earlier scores; a message with no words is left alone, so git still aborts its
+commit; a scoring that fails stops the commit, and `--no-verify` skips it,
+deliberately -- never use it. Git runs a repository's own hooks only where a
+clone asks it to: `just hooks`, once a clone, on each machine.
+`cargo xtask grip-braintax` with no file prints the scores.
+
+`cargo install cargo-grip4rust`
+`cargo install cargo-braintax4rust`
+
+## Layout
+
+A workspace laid out by role, as the *4rust tools' and the bookkeepers' are:
+`crates/core/` is the library, package `serge4rust`, and `xtask/` runs its
+gates, taking them from `crates/core` by path. A crate at the repository root
+would put `xtask/` inside its package directory, and stern would read the
+xtask's files as the crate's.
+
+The library is four modules: `process/` (the command runner), `gates/` (the
+gate trait, the sequence, the failures and a gate per tool), `crap/` (reading
+crap4rust's report) and `scores/` (the commit scoring). `crates/core/tests/` is
+its unit tier, one test file per source file, under every rule; the fakes every
+gate test shares are in `tests/gates/support/`.
+
+## Strict Rules
+
+### Test-driven
+
+Tests are written first and seen failing before any implementation.
+
+### Test preservation
+
+**NEVER remove a test without explicitly asking the user first.**
+
+### Assertion integrity
+
+**NEVER relax a test assertion without explicitly asking the user first.**
+
+### No re-export shims
+
+Every `use` points directly to the module where the symbol is defined.
+
+### Nothing of one repository's
+
+Package names, thresholds, baselines, floors, directories, a project's name in
+a message: whatever one repository's gates say differently from another's is a
+parameter its `main.rs` passes, never a constant here.
+
+### Said as it has always been said
+
+A gate's output is what a repository's history and its readers know it by. A
+failure keeps its words through a move or a refactor; a repository that moves
+onto serge4rust sees the same gates, in the same order, with the same verdicts
+and the same lines as before.
+
+## Orthogonality, trait surface and cognitive complexity
+
+**When changing productive code, always maximize orthogonality and testable surface through traits, and minimize cognitive complexity.**
+
+Specifically:
+- prefer extracting behavior behind traits so individual pieces can be tested and swapped independently
+- prefer small, focused methods with a single responsibility over large methods with many branches
+- prefer named structs with methods over free functions operating on external state
+- when `crap4rust` or a reviewer flags a function as too complex, reduce it by extracting internal structs with methods and adding integration coverage — not by extracting standalone helper functions
+- never increase cognitive complexity to pass a test; find the root cause and fix it there
+- make constructors depend on traits, not directly on concrete implementations
+- ALL dependencies are injected through the SINGLE constructor and stored in the struct
+- apply the same split recursively to nested dependencies: trait first, state/data model second, concrete implementation third
+
+## User coding standards
+
+- one struct per file
+- do not use fully qualified paths; use `use` imports instead
+- no unnecessary comments in code
+- no `&mut` input parameters; prefer return values (`&mut self` is allowed in traits and impl blocks)
+- only use `pub mod` in `mod.rs` and `lib.rs`
+- one test file per source file, named `<source file name>_tests.rs`
+- in `all_tests.rs`, reference test files one by one without `#[path = ...]`
+- AAA (`Arrange`, `Act`, `Assert`) structure in tests; `// Arrange & Act` or `// Act & Assert` where two merge
+- the header in `docs/header.txt` on every Rust source file
+- **test naming**: `<method>_<description>_<outcome>` where `<method>` is the function called in the Act section
