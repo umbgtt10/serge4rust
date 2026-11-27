@@ -1,0 +1,4 @@
+# What the duplication gate scans: the library's source, crates/. Tests, the
+# build tree and the gates' own crate are left out.
+exclude = ["/tests/", "target/", "xtask/"]
+exclude_tests = true
