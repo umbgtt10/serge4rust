@@ -4,6 +4,10 @@ The crate's versions.
 
 ## [Unreleased]
 
+#### Added
+- CI: `.github/workflows/ci.yml` runs stages 1 and 2 on Linux, Windows and macOS, as the repositories built on the
+  library do.
+
 #### Changed
 - The library's stage 1 no longer starts with the lock sync: `just sync` and `cargo xtask sync` are gone. `just ripe`
   plans each compatible move and the round applies it under both stages; a blind sync inside them moved more than the

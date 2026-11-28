@@ -192,6 +192,9 @@ does stage 1 run `CargoUpdateGate`: `just ripe` plans each compatible move and t
 stages, where a blind sync would move more than the upgrade being checked. `just hooks`, once a clone, has every
 commit message carry the library's grip and braintax, through the library's own `ScoringHook`.
 
+CI runs both stages on Linux, Windows and macOS, `.github/workflows/ci.yml`: the platforms the repositories that
+build their xtask on the library gate on.
+
 ---
 
 ## The name
