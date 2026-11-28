@@ -26,9 +26,10 @@ beside what was there, so no repository's gates change. Repositories move onto i
 ## What 0.3 holds
 
 - **The machinery** (`process`, `gates`): the `Gate` trait, `Stage` -- the sequence that runs a stage's gates in
-  order and stops at the first failure -- the `CommandRunner` every gate is constructed against, with the
-  `SystemCommandRunner` that runs the real tools -- `new()`, or `with_environment(...)` to hand every process it
-  starts some variables -- and the failures they report: `LaunchFailure`, `GateFailure`, `StageFailure`. A gate a
+  order and stops at the first failure -- the `CommandRunner` every gate is constructed against, the
+  `DirectoryRunner` for a gate that starts a program in a directory of its own, with the `SystemCommandRunner` that
+  runs the real tools either way -- `new()`, or `with_environment(...)` to hand every process it starts some
+  variables -- and the failures they report: `LaunchFailure`, `GateFailure`, `StageFailure`. A gate a
   repository has of its own implements the same trait against the same runner, runs in the same `Stage`, and fails
   in its own words, `GateFailure::Own`; `CargoSubcommand` streams a cargo subcommand over a manifest's packages
   once its binary is found installed, as `SternGate` and `TwinGate` do, and `CargoMetadata` reads `cargo metadata`
@@ -136,6 +137,16 @@ A runner that hands every process it starts a variable -- the name of a run whos
 
 ```rust
 let runner = SystemCommandRunner::with_environment(vec![(String::from("MY_LOG_RUN"), run_name)]);
+```
+
+A gate that runs a tool inside a fixture's workspace, as a user would, is constructed against a `DirectoryRunner`,
+which `SystemCommandRunner` also is: the program starts in the directory named, its output streamed, with the
+runner's environment. A directory that is not there is a `LaunchFailure`, as a program that is not there is:
+
+```rust
+use serge4rust::process::directory_runner::DirectoryRunner;
+
+let code = runner.run_streaming_in("/path/to/fixture", "cargo", &[String::from("check")])?;
 ```
 
 The commit scoring is the hook's one call. `.githooks/commit-msg` runs `exec cargo xtask grip-braintax "$1"`, and

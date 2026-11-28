@@ -15,6 +15,14 @@ The crate's versions.
   when it leaves no report. The variants and their fields are unchanged; only their text is.
 
 #### Added
+- `process::directory_runner::DirectoryRunner`, a trait of its own beside `CommandRunner`:
+  `run_streaming_in(directory, program, args)`, a program started in a directory of the caller's choosing, its
+  output streamed, answering its exit code, or a `LaunchFailure` when it never started -- a directory that is not
+  there included. `SystemCommandRunner` implements it, with the environment `with_environment` gave it, as every
+  process it starts has. A gate that runs a tool inside a fixture's workspace, as stingy4rust's own-budget gate does,
+  is constructed against it; stingy4rust's xtask keeps a copy of this trait and its system runner only because
+  `CommandRunner` starts every program in the caller's directory. `CommandRunner` is unchanged, so a fake of it
+  needs nothing new.
 - `process::process_end::ProcessEnd { exit_code }`: how a process that ran came to its end, displayed as
   `exit code <code>` or `terminated by signal` -- the words both failures use, for a repository's own gate to say
   it the same way.

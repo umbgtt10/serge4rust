@@ -11,8 +11,9 @@
 //! keeps only what is its own -- which gates its stages run, in what order,
 //! and its constants.
 //!
-//! - [`process`]: the `CommandRunner` every gate is constructed against, and
-//!   the `SystemCommandRunner` that runs the real tools.
+//! - [`process`]: the `CommandRunner` every gate is constructed against, the
+//!   `DirectoryRunner` for a program started in a directory of its own, and
+//!   the `SystemCommandRunner` that runs the real tools, either way.
 //! - [`gates`]: the `Gate` trait, `Stage`, the sequence that stops at the
 //!   first failure, the failures they report, and a gate per tool --
 //!   stern4rust, cargo-shear, dry4rust, crap4rust, cargo-llvm-cov,
