@@ -4,6 +4,21 @@ The crate's versions.
 
 ## [Unreleased]
 
+#### Changed
+- How a run ended is said plainly. `GateFailure::CouldNotRun` says `could not run, exit code 2` where 0.3.2 said
+  `could not run, exit code Some(2)`, and `could not run, terminated by signal` where it said
+  `could not run, exit code None`: the words the house's xtasks used before serge4rust. `GateFailure::Unreported`
+  says it the same way, `(exit code 101)` and `(terminated by signal)` where it said `(exit code Some(101))` and
+  `(exit code None)`. They are the only two failures that print an exit code, so every gate that meets one it does
+  not document says it so -- stern4rust, cargo-shear, dry4rust, the coverage gate's clear, iceberg4rust,
+  cargo-deny's fetch and check, `cargo metadata` under the shear and boundary gates, the lock sync -- and crap4rust
+  when it leaves no report. The variants and their fields are unchanged; only their text is.
+
+#### Added
+- `process::process_end::ProcessEnd { exit_code }`: how a process that ran came to its end, displayed as
+  `exit code <code>` or `terminated by signal` -- the words both failures use, for a repository's own gate to say
+  it the same way.
+
 ## [0.3.2] — 2026-11-28
 
 What ripe4rust's xtask ran that the library did not, held here so it keeps only its `main.rs`: three gates, and two
