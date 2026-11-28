@@ -37,8 +37,13 @@ Run:
 
 If either gate is not green, the work is not complete.
 
-Stage 1 is formatting, clippy over every target and tests -- cargo built-ins
-only, so it works on a fresh checkout with none of the house tools installed.
+Stage 1 is the lock sync, then formatting, clippy over every target and tests
+-- cargo built-ins only, so it works on a fresh checkout with none of the house
+tools installed. The sync, `cargo xtask sync`, is the library's own
+`CargoUpdateGate`: `cargo update`, every dependency to its newest compatible
+version, in the lock file only, while the library is in development. It needs
+the network. A requirement in a manifest never moves, and the resolver keeps to
+`rust-version`; what it moves is committed on its own.
 
 Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
 over itself -- stern4rust, cargo-shear, dry4rust against

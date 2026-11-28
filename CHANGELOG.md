@@ -20,6 +20,12 @@ The crate's versions.
   (`cargo-shear ignores without a reason: ...`) and `GateFailure::MetadataUnreadable { reason }`
   (`could not read cargo metadata: ...`), said as ripe4rust's gate says them.
 - The library holds itself to the shear gate: it runs second in its own stage 2, after stern4rust.
+- `gates::cargo_update_gate::CargoUpdateGate::new(&runner, manifest)`: `cargo update --manifest-path <manifest>`,
+  streamed, labelled `Update` -- the lock file to the newest compatible version of every dependency, a stage's first
+  step while a repository's tools are in development. A failing update could not run. Taken from ripe4rust's xtask
+  with its tests.
+- The library's stage 1 starts with that sync, `cargo xtask sync`, as ripe4rust's does: a gate it provides is a gate
+  it holds itself to.
 
 ## [0.3.1] — 2026-11-28
 

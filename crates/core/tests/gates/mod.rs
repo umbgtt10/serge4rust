@@ -3,6 +3,7 @@
 
 pub mod cargo_metadata_tests;
 pub mod cargo_subcommand_tests;
+pub mod cargo_update_gate_tests;
 pub mod coverage_gate_tests;
 pub mod crap_gate_tests;
 pub mod deny_gate_tests;
