@@ -1,8 +1,9 @@
 # serge4rust: the plan
 
-Status: **0.3.1 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
-coverage gate on clean data and the failures non-exhaustive, and 0.3.1, a second coverage gate reusing the first's
-build. Beggar, cartel and faction run on 0.3; the other repositories still carry their copies.
+Status: **0.3.2 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
+coverage gate on clean data and the failures non-exhaustive, 0.3.1, a second coverage gate reusing the first's
+build, and 0.3.2, ripe4rust's gates. Beggar, cartel and faction run on 0.3; ripe4rust moves with 0.3.2; the other
+repositories still carry their copies.
 
 ---
 
@@ -118,6 +119,47 @@ Built on 2026-11-27. 0.2.1, written for faction and never released, is part of i
 - **Neutral fixtures:** the tests name packages of no repository -- `widget`, `widget-harness`, crates `core` and
   `model` -- where they named beggar's.
 - **Kept as decided:** `Stage`, not `Stage2`; the fakes stay test support until a repository wants them.
+
+---
+
+## 0.3.2: ripe4rust's gates
+
+Built on 2026-11-28 for ripe4rust, the fourth repository to move. Its xtask ran three gates the library did not
+have, and two the library had in a form it could not express; each came in beside what was there, so beggar's,
+cartel's and faction's gates are what they were.
+
+- **Three gates, generic, with their tests.** The technology-free core, `BoundaryGate`; cargo-shear's,
+  `ShearGate`, with `IgnoreReasons` in a module of its own, `shear`, as crap4rust's report has `crap`; the lock sync,
+  `CargoUpdateGate`. Everything ripe4rust set is a parameter: the boundary's package, allowed crates, crate root,
+  required attributes, directories and forbidden modules, macros and methods are a `BoundaryRule` its `main.rs`
+  builds, as iceberg4rust's, which shares the gate, will. The boundary's seams -- `SourceFiles` and
+  `DiskSourceFiles`, `PackageDependencies`, `CrateRootAttributes` -- came with it, the same constructor taking them.
+- **What ripe4rust's gates could say the library could not:** dry4rust's exclusions, a scan from a workspace's root
+  with its xtask and its tests left out by full path -- `DryGate::excluding`, beside `new` -- and the scores of a
+  library that is one crate at the repository's root, `core/`, whose block names that directory and has no total line
+  -- `ScoringHook::single_crate`, beside `new`, byte for byte the block ripe4rust's commits carry. `new` could not
+  even list such a crate: it reads each one as `<directory>/<name>`. Each is a second constructor, as
+  `CoverageGate::reusing_build` is: `new` keeps its meaning.
+- **Said as ripe4rust said it,** where a gate found what it exists to find or could not see what it was asked to
+  judge: the findings, unexplained exceptions, an unused dependency, unreadable metadata, a package not in the
+  workspace, a source unread or unparsable, nothing scanned -- new `GateFailure` variants, which the enum's
+  `#[non_exhaustive]` admits, and `ScoreFailure::NoSource`. An exit code a tool does not document stays one failure
+  whichever gate meets it, `CouldNotRun`, as since 0.2.0: ripe4rust's copies said some of those differently --
+  `could not run, exit code 2`, `exit code Some(101)` -- and keeping that would take a second vocabulary for one
+  failure. No green run shows them.
+- **`cargo metadata` once:** the boundary and shear gates both read the members' manifests from it, through
+  `CargoMetadata`, as `SternGate` and `TwinGate` stream through `CargoSubcommand`.
+- **Under the library's file-risk ceiling of 5.** ripe4rust's boundary gate scored 6.01, under its ceiling of 7: the
+  root's and the files' findings are `SourceScan`'s here, an object with tests of its own, and the gate keeps the
+  manifest's. The disk walk lists every directory through one listing, so a subdirectory that cannot be read fails as
+  the first does, and a portable test reaches it.
+- **syn 3,** `full` and `visit`, which the tree already held through `serde_derive`; the port from ripe4rust's syn 2
+  needed nothing but the collector's let-chain rewritten. `rust-version` stays 1.85, measured: the library builds,
+  and its tests pass, on 1.85.0, and syn 3.0.10's own floor is 1.71.
+- **Held to them, but for one.** Stage 2 runs the shear gate second, after stern4rust, and stage 1 starts with the
+  lock sync, `cargo xtask sync`, as ripe4rust's does, while the library is in development. The technology-free gate
+  cannot apply here: it asks a package to be `no_std`, to reach no process, file system, environment or stdout, and
+  running tools, reading their files and printing their reports is this library's work. Its xtask is the same.
 
 ---
 

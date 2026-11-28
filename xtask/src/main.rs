@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 use serge4rust::crap::crap_report_parser::CrapReportParser;
+use serge4rust::gates::cargo_update_gate::CargoUpdateGate;
 use serge4rust::gates::coverage_gate::CoverageGate;
 use serge4rust::gates::crap_gate::CrapGate;
 use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stern_gate::SternGate;
 use serge4rust::gates::twin_gate::TwinGate;
@@ -34,6 +36,7 @@ const DRY_MIN_NODES: &str = "25";
 fn main() -> ExitCode {
     match args().nth(1).as_deref() {
         Some("stage2") => run_stage2(),
+        Some("sync") => run_sync(),
         Some("grip-braintax") => match grip_braintax() {
             Ok(()) => ExitCode::SUCCESS,
             Err(reason) => {
@@ -42,7 +45,7 @@ fn main() -> ExitCode {
             }
         },
         _ => {
-            eprintln!("usage: cargo xtask <stage2|grip-braintax>");
+            eprintln!("usage: cargo xtask <stage2|sync|grip-braintax>");
             ExitCode::FAILURE
         }
     }
@@ -74,7 +77,12 @@ fn run_stage2() -> ExitCode {
         vec![String::from(LIBRARY_PACKAGE), String::from(XTASK_PACKAGE)],
     );
 
-    // Second, for the same reason stern4rust is first: removing a duplicate
+    // Second: every declared dependency used, in the section that uses it. Its
+    // corrections edit manifests only, so they move nothing the gates behind it
+    // measure, and it costs a second.
+    let shear = ShearGate::new(&runner, manifest_path.clone());
+
+    // Third, for the same reason stern4rust is first: removing a duplicate
     // moves code between files, which changes what the gates behind it measure.
     // The library's source, what dry4rust.toml leaves in, against a baseline
     // that records nothing: the one near-duplicate that came with the code from
@@ -123,11 +131,30 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &coverage, &twin, &iceberg, &deny];
+    let gates: Vec<&dyn Gate> = vec![
+        &stern, &shear, &dry, &crap, &coverage, &twin, &iceberg, &deny,
+    ];
 
     match Stage::new(gates).run() {
         Ok(()) => {
             println!("\nserge4rust Stage 2 passed!");
+            ExitCode::SUCCESS
+        }
+        Err(reason) => {
+            eprintln!("\nFailed: {reason}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+// Stage 1's first step: the lock file to the newest compatible version of
+// every dependency, while the library is in development.
+fn run_sync() -> ExitCode {
+    let runner = SystemCommandRunner::new();
+    let update = CargoUpdateGate::new(&runner, workspace_manifest_path());
+    match Stage::new(vec![&update]).run() {
+        Ok(()) => {
+            println!("\nserge4rust sync done");
             ExitCode::SUCCESS
         }
         Err(reason) => {

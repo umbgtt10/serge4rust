@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::crap::report_failure::ReportFailure;
+use crate::gates::boundary::source_read_failure::SourceReadFailure;
 use crate::process::launch_failure::LaunchFailure;
 use std::fmt;
 
@@ -22,6 +23,9 @@ pub enum GateFailure {
     AboveCeiling {
         ceiling: String,
     },
+    Breached {
+        findings: Vec<String>,
+    },
     CouldNotRun {
         exit_code: Option<i32>,
     },
@@ -32,8 +36,17 @@ pub enum GateFailure {
         baseline: String,
     },
     Launch(LaunchFailure),
+    MetadataUnreadable {
+        reason: String,
+    },
+    NotInWorkspace {
+        package: String,
+    },
     NotInstalled {
         binary: String,
+    },
+    NothingScanned {
+        package: String,
     },
     Own {
         reason: String,
@@ -42,10 +55,14 @@ pub enum GateFailure {
         checks: String,
     },
     RuleBroken,
+    SourceUnreadable(SourceReadFailure),
     Uncovered {
         scope: String,
         subject: String,
         reason: Option<String>,
+    },
+    UnexplainedIgnores {
+        ignores: Vec<String>,
     },
     Unmirrored,
     Unreported {
@@ -54,11 +71,22 @@ pub enum GateFailure {
         stderr: String,
         stdout_tail: String,
     },
+    Unparsable {
+        file: String,
+        reason: String,
+    },
+    UnusedDependency,
 }
 
 impl From<LaunchFailure> for GateFailure {
     fn from(failure: LaunchFailure) -> Self {
         Self::Launch(failure)
+    }
+}
+
+impl From<SourceReadFailure> for GateFailure {
+    fn from(failure: SourceReadFailure) -> Self {
+        Self::SourceUnreadable(failure)
     }
 }
 
@@ -68,6 +96,7 @@ impl fmt::Display for GateFailure {
             Self::AboveCeiling { ceiling } => {
                 write!(formatter, "a file is at or above the ceiling of {ceiling}")
             }
+            Self::Breached { findings } => write!(formatter, "{}", findings.join("\n")),
             Self::CouldNotRun { exit_code } => {
                 write!(formatter, "could not run, exit code {exit_code:?}")
             }
@@ -80,13 +109,23 @@ impl fmt::Display for GateFailure {
                 write!(formatter, "duplication was added beyond {baseline}")
             }
             Self::Launch(failure) => write!(formatter, "{failure}"),
+            Self::MetadataUnreadable { reason } => {
+                write!(formatter, "could not read cargo metadata: {reason}")
+            }
+            Self::NotInWorkspace { package } => {
+                write!(formatter, "{package} is not in the workspace")
+            }
             Self::NotInstalled { binary } => write!(
                 formatter,
                 "{binary} is not installed -- run: cargo install {binary}"
             ),
+            Self::NothingScanned { package } => {
+                write!(formatter, "no source file of {package} was scanned")
+            }
             Self::Own { reason } => write!(formatter, "{reason}"),
             Self::Rejected { checks } => write!(formatter, "cargo-deny rejected: {checks}"),
             Self::RuleBroken => write!(formatter, "a house coding rule was broken"),
+            Self::SourceUnreadable(failure) => write!(formatter, "{failure}"),
             Self::Uncovered {
                 scope,
                 subject,
@@ -103,6 +142,11 @@ impl fmt::Display for GateFailure {
                 formatter,
                 "{scope} leaves lines, regions or functions of {subject} uncovered -- {reason}"
             ),
+            Self::UnexplainedIgnores { ignores } => write!(
+                formatter,
+                "cargo-shear ignores without a reason: {}",
+                ignores.join(", ")
+            ),
             Self::Unmirrored => write!(formatter, "source files without a mirrored test"),
             Self::Unreported {
                 failure,
@@ -113,6 +157,10 @@ impl fmt::Display for GateFailure {
                 formatter,
                 "{failure} (exit code {exit_code:?})\nstderr: {stderr}\nstdout tail:\n{stdout_tail}"
             ),
+            Self::Unparsable { file, reason } => {
+                write!(formatter, "could not parse {file}: {reason}")
+            }
+            Self::UnusedDependency => write!(formatter, "an unused or misplaced dependency"),
         }
     }
 }

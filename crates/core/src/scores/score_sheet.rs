@@ -8,12 +8,14 @@ const TOTAL: &str = "total";
 // The library's crates scored: each one's grip over its braintax and their
 // ratio, then the sums and theirs, under a title naming the directory that
 // holds them and both tools' releases -- scores of different releases do not
-// compare.
+// compare. A library of one crate at the repository's root has no sums: the
+// title names the crate's directory, and its row is the sheet.
 pub struct ScoreSheet {
     directory: String,
     grip_version: String,
     braintax_version: String,
     crates: Vec<CrateScore>,
+    totalled: bool,
 }
 
 impl ScoreSheet {
@@ -28,12 +30,23 @@ impl ScoreSheet {
             grip_version,
             braintax_version,
             crates,
+            totalled: true,
+        }
+    }
+
+    pub fn without_total(
+        directory: String,
+        grip_version: String,
+        braintax_version: String,
+        crates: Vec<CrateScore>,
+    ) -> Self {
+        Self {
+            totalled: false,
+            ..Self::new(directory, grip_version, braintax_version, crates)
         }
     }
 
     pub fn render(&self) -> String {
-        let grip: f64 = self.crates.iter().map(|score| score.grip).sum();
-        let braintax: f64 = self.crates.iter().map(|score| score.braintax).sum();
         let mut lines = vec![format!(
             "Grip / braintax, {}/ (cargo-grip4rust {}, cargo-braintax4rust {}):",
             self.directory, self.grip_version, self.braintax_version
@@ -43,7 +56,11 @@ impl ScoreSheet {
                 .iter()
                 .map(|score| Self::row(&score.name, score.grip, score.braintax)),
         );
-        lines.push(Self::row(TOTAL, grip, braintax));
+        if self.totalled {
+            let grip: f64 = self.crates.iter().map(|score| score.grip).sum();
+            let braintax: f64 = self.crates.iter().map(|score| score.braintax).sum();
+            lines.push(Self::row(TOTAL, grip, braintax));
+        }
         lines.join("\n")
     }
 

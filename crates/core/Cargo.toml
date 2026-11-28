@@ -3,17 +3,20 @@
 # 0.3.0 lets a repository's own gate fail in its own words and its runner hand
 # processes an environment, holds the commit-msg hook in one call, clears the
 # coverage data before it measures, and makes the failures non-exhaustive;
-# 0.3.1 lets a stage's second coverage gate reuse the first's build.
+# 0.3.1 lets a stage's second coverage gate reuse the first's build; 0.3.2
+# takes ripe4rust's gates -- the technology-free boundary, cargo-shear's, the
+# lock sync -- dry4rust's exclusions and a library of one crate's scores.
 #
-# `rust-version` measured again at 0.3.0: the library builds, and its tests
-# pass, on 1.85.0. Measure it again whenever it reaches for a newer feature.
+# `rust-version` measured again at 0.3.2, with syn 3 for the boundary gate:
+# the library builds, and its tests pass, on 1.85.0. Measure it again whenever
+# it reaches for a newer feature.
 [package]
 name = "serge4rust"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"
-description = "The house's quality gates as a library: one gate trait, one command runner and a gate for each *4rust tool, cargo-llvm-cov and cargo-deny, with the commit scoring, so every repository's xtask runs the same drill instead of its own copy."
+description = "The house's quality gates as a library: one gate trait, one command runner and a gate for each *4rust tool, cargo-llvm-cov, cargo-shear and cargo-deny, a technology-free boundary and the lock sync, with the commit scoring, so every repository's xtask runs the same drill instead of its own copy."
 documentation = "https://docs.rs/serge4rust"
 readme = "../../README.md"
 keywords = ["xtask", "quality-gates", "ci", "lint", "cargo"]
@@ -24,6 +27,7 @@ autotests = false
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+syn = { workspace = true }
 
 [lib]
 name = "serge4rust"

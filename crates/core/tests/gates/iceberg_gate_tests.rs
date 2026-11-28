@@ -88,7 +88,10 @@ fn run_with_exit_code_one_reports_the_exit_code() {
     let result = gate(&runner).run();
 
     // Assert
-    assert!(result.is_err_and(|error| error.to_string().contains("exit code")));
+    assert_eq!(
+        result.map_err(|failure| failure.to_string()),
+        Err(String::from("could not run, exit code Some(1)"))
+    );
 }
 
 // 2 is iceberg4rust's own "offenders found", which has to read as a breached

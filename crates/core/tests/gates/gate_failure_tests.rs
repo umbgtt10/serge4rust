@@ -5,8 +5,10 @@
 // the failures changed what a test can match and not what a reader sees.
 
 use serge4rust::crap::report_failure::ReportFailure;
+use serge4rust::gates::boundary::source_read_failure::SourceReadFailure;
 use serge4rust::gates::gate_failure::GateFailure;
 use serge4rust::process::launch_failure::LaunchFailure;
+use std::path::PathBuf;
 
 #[test]
 fn from_a_launch_failure_wraps_it() {
@@ -18,6 +20,28 @@ fn from_a_launch_failure_wraps_it() {
 
     // Assert
     assert_eq!(failure, GateFailure::Launch(launch));
+}
+
+// What a technology-free package was found to reach, one finding a line, in
+// the order the gate found them: its manifest, its root, then its files.
+#[test]
+fn to_string_of_a_breached_boundary_puts_each_finding_on_its_line() {
+    // Arrange
+    let failure = GateFailure::Breached {
+        findings: vec![
+            String::from("widget depends on walkdir, which its rule does not allow"),
+            String::from("/w/widget/src/a.rs uses std::fs"),
+        ],
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "widget depends on walkdir, which its rule does not allow\n/w/widget/src/a.rs uses std::fs"
+    );
 }
 
 #[test]
@@ -72,6 +96,18 @@ fn to_string_of_a_missing_tool_says_how_to_install_it() {
     );
 }
 
+#[test]
+fn to_string_of_a_package_not_in_the_workspace_names_it() {
+    // Arrange & Act
+    let shown = GateFailure::NotInWorkspace {
+        package: String::from("widget"),
+    }
+    .to_string();
+
+    // Assert
+    assert_eq!(shown, "widget is not in the workspace");
+}
+
 // A gate of a repository's own, which no other repository runs, fails in its
 // own words, said as it gives them.
 #[test]
@@ -86,6 +122,36 @@ fn to_string_of_a_repositorys_own_failure_is_its_reason() {
 
     // Assert
     assert_eq!(shown, "the smoke run failed, exit code Some(1)");
+}
+
+#[test]
+fn to_string_of_a_scan_that_saw_nothing_names_the_package() {
+    // Arrange & Act
+    let shown = GateFailure::NothingScanned {
+        package: String::from("widget"),
+    }
+    .to_string();
+
+    // Assert
+    assert_eq!(shown, "no source file of widget was scanned");
+}
+
+#[test]
+fn to_string_of_a_source_unread_is_the_read_failures() {
+    // Arrange
+    let failure = GateFailure::SourceUnreadable(SourceReadFailure {
+        path: PathBuf::from("/w/widget/src"),
+        reason: String::from("No such file or directory"),
+    });
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not read /w/widget/src: No such file or directory"
+    );
 }
 
 #[test]
@@ -117,6 +183,24 @@ fn to_string_of_added_duplication_names_the_baseline() {
 }
 
 #[test]
+fn to_string_of_an_unparsable_source_names_the_file_and_why() {
+    // Arrange
+    let failure = GateFailure::Unparsable {
+        file: String::from("/w/widget/src/broken.rs"),
+        reason: String::from("expected identifier"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not parse /w/widget/src/broken.rs: expected identifier"
+    );
+}
+
+#[test]
 fn to_string_of_an_unread_report_carries_what_the_tool_left() {
     // Arrange
     let failure = GateFailure::Unreported {
@@ -135,6 +219,15 @@ fn to_string_of_an_unread_report_carries_what_the_tool_left() {
         "could not find a JSON report in crap4rust's output (exit code Some(101))\n\
          stderr: error: cargo llvm-cov failed\nstdout tail:\nline 1\nline 2"
     );
+}
+
+#[test]
+fn to_string_of_an_unused_or_misplaced_dependency_says_so() {
+    // Arrange & Act
+    let shown = GateFailure::UnusedDependency.to_string();
+
+    // Assert
+    assert_eq!(shown, "an unused or misplaced dependency");
 }
 
 // Singular when there is one: the reason is the gate's failure line, and "1
@@ -156,6 +249,28 @@ fn to_string_of_crappy_functions_agrees_with_their_number() {
             String::from("1 crappy function detected"),
             String::from("3 crappy functions detected")
         ]
+    );
+}
+
+// An exception cargo-shear would honour, with no reason given for it, names
+// its owner and its crate, each once, in the order they were found.
+#[test]
+fn to_string_of_exceptions_without_a_reason_names_each() {
+    // Arrange
+    let failure = GateFailure::UnexplainedIgnores {
+        ignores: vec![
+            String::from("widget: proc-macro2"),
+            String::from("workspace: anyhow"),
+        ],
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "cargo-shear ignores without a reason: widget: proc-macro2, workspace: anyhow"
     );
 }
 
@@ -217,5 +332,22 @@ fn to_string_of_uncovered_code_without_a_reason_names_the_scope_and_the_subject(
     assert_eq!(
         shown,
         "every tier leaves lines, regions or functions of widget uncovered"
+    );
+}
+
+#[test]
+fn to_string_of_unreadable_metadata_carries_why() {
+    // Arrange
+    let failure = GateFailure::MetadataUnreadable {
+        reason: String::from("expected value at line 1 column 1"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not read cargo metadata: expected value at line 1 column 1"
     );
 }

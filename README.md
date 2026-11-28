@@ -10,13 +10,15 @@ reaches the others.
 
 `serge4rust` holds the drill once.
 
-**Status: 0.3.1.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
+**Status: 0.3.2.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
 -- taken with its tests and made configurable wherever beggar's words were constants. 0.3.0 holds what the next
 repositories need: a gate of a repository's own fails in its own words, the runner hands every process it starts
 an environment, the commit-msg hook is one call, the coverage gate clears stale data before it measures, and the
 failures are non-exhaustive, so a way to fail added later breaks no repository; 0.3.1 lets a stage's second
-coverage gate reuse the build the first left. Repositories move onto it one at a
-time, each when its `xtask` changes anyway. The plan is in [`docs/DESIGN.md`](docs/DESIGN.md), the releases in
+coverage gate reuse the build the first left; 0.3.2 takes ripe4rust's gates -- a technology-free core,
+cargo-shear's and the lock sync -- with dry4rust's exclusions and the scores of a library that is one crate, all
+beside what was there, so no repository's gates change. Repositories move onto it one at a time, each when its
+`xtask` changes anyway. The plan is in [`docs/DESIGN.md`](docs/DESIGN.md), the releases in
 [`CHANGELOG.md`](CHANGELOG.md), with the migration from 0.2.
 
 ---
@@ -29,27 +31,41 @@ time, each when its `xtask` changes anyway. The plan is in [`docs/DESIGN.md`](do
   starts some variables -- and the failures they report: `LaunchFailure`, `GateFailure`, `StageFailure`. A gate a
   repository has of its own implements the same trait against the same runner, runs in the same `Stage`, and fails
   in its own words, `GateFailure::Own`; `CargoSubcommand` streams a cargo subcommand over a manifest's packages
-  once its binary is found installed, as `SternGate` and `TwinGate` do. The failures are `#[non_exhaustive]`: a
-  `match` on one outside the crate carries a wildcard arm.
+  once its binary is found installed, as `SternGate` and `TwinGate` do, and `CargoMetadata` reads `cargo metadata`
+  of a manifest's workspace for a gate that judges the members' manifests, as `ShearGate` and `BoundaryGate` do. The
+  failures are `#[non_exhaustive]`: a `match` on one outside the crate carries a wildcard arm.
 - **A gate for each tool,** configurable where repositories legitimately differ:
 
 | Tool | Asks | Gate | Configured with |
 |---|---|---|---|
 | [`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust) | do the house coding rules hold? | `SternGate` | manifest, packages |
-| [`cargo-dry4rust`](https://crates.io/crates/cargo-dry4rust) | did this change add duplicated code? | `DryGate` | path, baseline, floor (minimum nodes) |
+| [`cargo-shear`](https://crates.io/crates/cargo-shear) | is every declared dependency used, in the section that uses it? -- every exception with its reason | `ShearGate` | manifest |
+| [`cargo-dry4rust`](https://crates.io/crates/cargo-dry4rust) | did this change add duplicated code? | `DryGate` | path, baseline, floor (minimum nodes); `excluding`: the paths left out |
 | [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust) | is any function complex and untested? | `CrapGate` | manifest, packages, threshold |
 | [`cargo-llvm-cov`](https://crates.io/crates/cargo-llvm-cov) | is any line, region or function left uncovered? -- measured from clean data | `CoverageGate` | manifest, packages, tier, the subject and reason its failure names |
 | [`cargo-twin4rust`](https://crates.io/crates/cargo-twin4rust) | does every source file have its mirrored test file? | `TwinGate` | manifest, packages |
 | [`cargo-iceberg4rust`](https://crates.io/crates/cargo-iceberg4rust) | is any file's private implementation risk too high? | `IcebergGate` | manifest, packages, ceiling |
 | `cargo-deny` | do the dependencies carry an advisory, a refused licence or a foreign source? | `DenyGate` | manifest, advisory-database fetch attempts |
+| `cargo update` | the lock file to the newest compatible version of every dependency -- stage 1's first step | `CargoUpdateGate` | manifest |
+| [`syn`](https://crates.io/crates/syn) | does a `no_std` package stay free of technology -- its manifest, its crate root's attributes, what its files reach? | `BoundaryGate` | manifest, a `BoundaryRule`, and the seams source is read through |
 
-- **The commit scoring** (`scores`): `ScoringHook` is a `commit-msg` hook's work in one call. `LibraryScorer`
+- **A technology-free core** (`gates::boundary`): `BoundaryGate` holds a package to a `BoundaryRule` -- the crates
+  its manifest may name, the inner attributes its crate root must carry (`no_std`, `forbid(unsafe_code)`), the
+  directories scanned and the modules, macros and methods no file there may reach -- read with syn, so a string
+  literal is data. Source is read through `SourceFiles`, `DiskSourceFiles` on disk; `SourceScan` reads the root, its
+  attributes as `CrateRootAttributes` reads them, and every file, what it reaches as `TechnologyUseCollector` finds
+  it; `PackageDependencies` reads the manifest from `cargo metadata`, which `CargoMetadata` runs.
+- **The commit scoring** (`scores`): `ScoringHook` is a `commit-msg` hook's work in one call -- `new` for crates
+  under a library directory, `single_crate` for a library that is one crate at the repository's root, whose block
+  names its directory and has no total line. `LibraryScorer`
   exports the staged files of a repository's library crates into a `ScratchDirectory` under the temp dir and
   scores each with [`cargo-grip4rust`](https://crates.io/crates/cargo-grip4rust) and
   [`cargo-braintax4rust`](https://crates.io/crates/cargo-braintax4rust); `ScoreSheet` renders the block, and
   `MessageScoring` writes it into the commit message above its trailers, in place of an earlier one; a failure is a
   `HookFailure`.
 - **crap4rust's report** (`crap`): `CrapReportParser` finds the JSON report behind the test run's output.
+- **cargo-shear's exceptions** (`shear`): `IgnoreReasons` names every crate a workspace tells cargo-shear to ignore
+  without saying why.
 
 Gates for [`cargo-stingy4rust`](https://crates.io/crates/cargo-stingy4rust) and
 [`cargo-ripe4rust`](https://crates.io/crates/cargo-ripe4rust) are planned.
@@ -101,6 +117,21 @@ A second coverage gate in the same stage -- one tier alone, after every tier -- 
 `CoverageGate::reusing_build(...)`, the same arguments: it measures on the build the first left, which the same
 compiler made once the first had cleared the data, rather than clearing it again and building every dependency anew.
 
+A dry4rust scan from a workspace's root, its xtask and its tests left out by full path, so a copy from one crate
+into another is seen:
+
+```rust
+use serge4rust::gates::dry_gate::DryGate;
+
+let dry = DryGate::excluding(
+    &runner,
+    String::from("/path/to"),
+    vec![String::from("/path/to/xtask"), String::from("/path/to/my-crate/tests")],
+    String::from("/path/to/dry4rust-baseline.json"),
+    String::from("25"),
+);
+```
+
 A runner that hands every process it starts a variable -- the name of a run whose logs they write, say:
 
 ```rust
@@ -122,7 +153,9 @@ fn grip_braintax() -> Result<(), HookFailure> {
 }
 ```
 
-Given the file, the scores are written into it above its trailers; given none, they are printed. A failure says
+A library that is one crate at the repository's root -- `core/`, say -- is
+`ScoringHook::single_crate(&runner, String::from("core"))`: its block is titled `core/` and holds the crate's row
+alone. Given the file, the scores are written into it above its trailers; given none, they are printed. A failure says
 what it always said -- the scoring's own words, `could not read <file>: ...`, `could not write <file>: ...` -- and
 the xtask prints it and fails, so git stops the commit.
 
@@ -134,13 +167,15 @@ over the library, and scores it.
 ## Quality gates
 
 ```sh
-just stage1   # format, clippy and the tests
-just stage2   # house rules, duplication, CRAP, coverage, mirrored tests, file risk, dependencies
+just stage1   # the lock sync, format, clippy and the tests
+just stage2   # house rules, unused dependencies, duplication, CRAP, coverage, mirrored tests, file risk, supply chain
 ```
 
-A gate this library provides is a gate it holds itself to: stage 2 is its own `xtask`, running stern4rust over the
-library and the xtask, and dry4rust, crap4rust, cargo-llvm-cov -- every line, region and function -- twin4rust,
-iceberg4rust and cargo-deny over the library. `just hooks`, once a clone, has every commit message carry the
+A gate this library provides is a gate it holds itself to: stage 1 starts with its own `CargoUpdateGate`, and stage
+2 is its own `xtask`, running stern4rust over the library and the xtask, cargo-shear over the workspace, and
+dry4rust, crap4rust, cargo-llvm-cov -- every line, region and function -- twin4rust, iceberg4rust and cargo-deny
+over the library. The one gate it cannot hold itself to is the technology-free core's: the library runs processes
+and reads files, which is its work, and is not `no_std`. `just hooks`, once a clone, has every commit message carry the
 library's grip and braintax, through the library's own `ScoringHook`.
 
 ---

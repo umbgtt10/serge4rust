@@ -13,13 +13,17 @@ impl LibraryFiles {
     pub fn crates(directory: &str, library: &[&str], files: &[String]) -> Vec<String> {
         library
             .iter()
-            .filter(|name| {
-                let source = format!("{directory}/{name}{SOURCE}");
-                files
-                    .iter()
-                    .any(|file| file.starts_with(&source) && file.ends_with(RUST))
-            })
+            .filter(|name| Self::holds_source(&format!("{directory}/{name}"), files))
             .map(|name| String::from(*name))
             .collect()
+    }
+
+    // Whether a listing holds a source file of the crate in a directory --
+    // `crates/core`, or `core` at the repository's root.
+    pub fn holds_source(directory: &str, files: &[String]) -> bool {
+        let source = format!("{directory}{SOURCE}");
+        files
+            .iter()
+            .any(|file| file.starts_with(&source) && file.ends_with(RUST))
     }
 }

@@ -9,6 +9,16 @@ use serge4rust::scores::score_failure::ScoreFailure;
 use serge4rust::scores::score_sheet::ScoreSheet;
 
 const LISTING: &str = "crates/core/src/lib.rs\0crates/core/Cargo.toml\0crates/model/src/model.rs\0";
+const SINGLE_LISTING: &str = "core/Cargo.toml\0core/src/lib.rs\0core/tests/all_tests.rs\0";
+
+fn answering_a_single_crate() -> FakeCommandRunner {
+    FakeCommandRunner::new().with_replies(&[
+        SINGLE_LISTING,
+        "",
+        r#"{"version":"0.10.0","overall":{"grip_absolute_total":40.1}}"#,
+        r#"{"version":"0.14.0","overall":{"total_braintax":163.99}}"#,
+    ])
+}
 
 fn answering_two_crates() -> FakeCommandRunner {
     FakeCommandRunner::new().with_replies(&[
@@ -179,6 +189,85 @@ fn score_of_a_runner_that_cannot_launch_fails_with_the_launch() {
             "refused by the fake"
         )))
     );
+}
+
+// A library of one crate whose directory sits at the repository's root: what
+// the index holds under that directory is exported, and the crate is scored
+// there.
+#[test]
+fn score_of_a_single_crate_exports_its_staged_files_then_scores_it_there() {
+    // Arrange
+    let runner = answering_a_single_crate();
+    let scorer =
+        LibraryScorer::single_crate(&runner, String::from("/scratch"), String::from("core"));
+
+    // Act
+    scorer.score().expect("scored");
+
+    // Assert
+    assert_eq!(
+        runner.calls(),
+        [
+            arguments(&["ls-files", "-z", "--", "core"]),
+            arguments(&[
+                "checkout-index",
+                "--force",
+                "--prefix=/scratch/",
+                "--",
+                "core/Cargo.toml",
+                "core/src/lib.rs",
+                "core/tests/all_tests.rs",
+            ]),
+            arguments(&["grip4rust", "--json", "/scratch/core"]),
+            arguments(&["braintax4rust", "--json", "/scratch/core"]),
+        ]
+    );
+    assert_eq!(runner.programs(), ["git", "git", "cargo", "cargo"]);
+}
+
+#[test]
+fn score_of_a_single_crate_scores_it_as_staged_without_a_total() {
+    // Arrange
+    let runner = answering_a_single_crate();
+    let scorer =
+        LibraryScorer::single_crate(&runner, String::from("/scratch"), String::from("core"));
+
+    // Act
+    let scored = scorer.score().map(|sheet| sheet.render());
+
+    // Assert
+    let expected = ScoreSheet::without_total(
+        String::from("core"),
+        String::from("0.10.0"),
+        String::from("0.14.0"),
+        vec![CrateScore {
+            name: String::from("core"),
+            grip: 40.1,
+            braintax: 163.99,
+        }],
+    );
+    assert_eq!(scored, Ok(expected.render()));
+}
+
+#[test]
+fn score_of_a_single_crate_with_no_source_staged_fails_naming_its_directory() {
+    // Arrange
+    let runner = FakeCommandRunner::new()
+        .with_replies(&["core/Cargo.toml\0core/src/NOTES.md\0core/tests/all_tests.rs\0"]);
+    let scorer =
+        LibraryScorer::single_crate(&runner, String::from("/scratch"), String::from("core"));
+
+    // Act
+    let scored = scorer.score();
+
+    // Assert
+    assert_eq!(
+        scored.err(),
+        Some(ScoreFailure::NoSource {
+            directory: String::from("core")
+        })
+    );
+    assert_eq!(runner.calls().len(), 1);
 }
 
 // A library that could not be exported is not scored at all: what the scratch

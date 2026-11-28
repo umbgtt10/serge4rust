@@ -4,6 +4,61 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-11-28
+
+What ripe4rust's xtask ran that the library did not, held here so it keeps only its `main.rs`: three gates, and two
+things two gates could not say. Everything is added beside what was there -- a constructor, a type, a module, a
+variant of a non-exhaustive failure -- so a repository on 0.3.1 builds and gates as before.
+
+#### Added
+- `DryGate::excluding(...)`, beside `new`, with the paths to leave out of the scan: `--exclude <path>`, once each,
+  after `--path` and before the baseline. A workspace scanned from its root, with its xtask and its tests excluded by
+  full path, sees a copy from one crate into another, as ripe4rust's gate does. `new` excludes nothing and passes the
+  arguments it passed in 0.3.1.
+- `gates::shear_gate::ShearGate::new(&runner, manifest)`: `cargo shear --locked --deny-warnings <workspace root>`,
+  every declared dependency used, in the section that uses it, labelled `Dependencies`. The exceptions a workspace
+  makes to cargo-shear are read from `cargo metadata` first, and one without its reason fails the gate before
+  cargo-shear runs, since cargo-shear would honour it. Taken from ripe4rust's xtask with its tests.
+- `shear::ignore_reasons::IgnoreReasons`: those exceptions, each `<package>: <crate>`, the workspace's last.
+- `gates::cargo_metadata::CargoMetadata`: `cargo metadata --no-deps --format-version 1` of a manifest, the document
+  a gate reads the members' manifests from; a cargo that fails is a gate that could not run.
+- `GateFailure::UnusedDependency` (`an unused or misplaced dependency`), `GateFailure::UnexplainedIgnores { ignores }`
+  (`cargo-shear ignores without a reason: ...`) and `GateFailure::MetadataUnreadable { reason }`
+  (`could not read cargo metadata: ...`), said as ripe4rust's gate says them.
+- The library holds itself to the shear gate: it runs second in its own stage 2, after stern4rust.
+- `gates::cargo_update_gate::CargoUpdateGate::new(&runner, manifest)`: `cargo update --manifest-path <manifest>`,
+  streamed, labelled `Update` -- the lock file to the newest compatible version of every dependency, a stage's first
+  step while a repository's tools are in development. A failing update could not run. Taken from ripe4rust's xtask
+  with its tests.
+- The library's stage 1 starts with that sync, `cargo xtask sync`, as ripe4rust's does: a gate it provides is a gate
+  it holds itself to.
+- `gates::boundary_gate::BoundaryGate::new(&runner, &sources, &dependencies, &attributes, manifest, rule)`, labelled
+  `Technology-free core`: a package kept free of technology. Its manifest names only the crates the rule allows, in
+  any section (`cargo metadata`); its crate root carries the inner attributes the rule requires -- `no_std`,
+  `forbid(unsafe_code)`; and no `.rs` file under the directories the rule names reaches its forbidden modules,
+  macros or methods, or `extern crate std` -- read with syn, so a string literal is data. Every finding is reported at
+  once, manifest, root, then files. Everything a repository sets is the rule's, `gates::boundary::boundary_rule::
+  BoundaryRule`: package, allowed crates, crate root, required attributes, directories, forbidden modules, macros and
+  methods. Taken from ripe4rust's xtask, which iceberg4rust's shares, with its tests.
+- Its seams, in `gates::boundary`: `SourceFiles`, the trait source is read through, with `DiskSourceFiles` on disk and
+  its `SourceReadFailure`; `PackageDependencies`, a package's crates read from `cargo metadata`;
+  `CrateRootAttributes`, a root's inner attributes as they read; `TechnologyUseCollector`, what one parsed file
+  reaches; and `SourceScan`, the root's and the files' findings, the half of ripe4rust's gate that held its file risk
+  above this library's ceiling of 5. `DiskSourceFiles` lists every directory through one listing, so a subdirectory
+  that cannot be read fails the walk as the first does.
+- `GateFailure::Breached { findings }` (one finding a line), `NotInWorkspace { package }`,
+  `NothingScanned { package }`, `SourceUnreadable(SourceReadFailure)` and `Unparsable { file, reason }`, said as
+  ripe4rust's gate says them, and `From<SourceReadFailure>`.
+- `syn` 3, `full` and `visit`, which the library's tree already held through `serde_derive`. `rust-version` stays
+  1.85: the library builds, and its tests pass, on 1.85.0 with syn 3.0.10, whose own floor is 1.71.
+- `ScoringHook::single_crate(&runner, directory)`, beside `new`: a library of one crate whose directory sits at the
+  repository's root -- `core`, say, as ripe4rust's -- scored as staged, its block titled with that directory and
+  holding the crate's row alone, with no total line: `Grip / braintax, core/ (...):` and `  core ...`, byte for byte
+  ripe4rust's. `new` could not score it: it reads each crate under the library's directory. Beneath it,
+  `LibraryScorer::single_crate(...)`, `ScoreSheet::without_total(...)`, `LibraryFiles::holds_source(directory, files)`
+  -- `LibraryFiles::crates` asks it of each crate's directory -- and `ScoreFailure::NoSource { directory }`, a single
+  crate with nothing staged: `<directory>/ has no staged source file`. `new`'s block, words and failures are 0.3.1's.
+
 ## [0.3.1] — 2026-11-28
 
 #### Added

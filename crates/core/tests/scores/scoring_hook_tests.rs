@@ -71,6 +71,32 @@ fn run_exports_the_library_into_a_scratch_directory_under_the_temp_dir() {
     );
 }
 
+// A library of one crate at the repository's root writes the block that names
+// its directory, with the crate's row alone.
+#[test]
+fn run_of_a_single_crate_writes_its_block_in_above_the_trailers() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_replies(&[
+        "core/src/lib.rs\0",
+        "",
+        r#"{"version":"0.11.0","overall":{"grip_absolute_total":283.52}}"#,
+        r#"{"version":"0.15.0","overall":{"total_braintax":1652.7}}"#,
+    ]);
+    let path = message_file("single-crate");
+
+    // Act
+    let result = ScoringHook::single_crate(&runner, String::from("core")).run(Some(text(&path)));
+
+    // Assert
+    assert_eq!(result, Ok(()));
+    assert_eq!(
+        read_to_string(&path).expect("the message file is there"),
+        "Subject\n\nBody.\n\nGrip / braintax, core/ (cargo-grip4rust 0.11.0, cargo-braintax4rust 0.15.0):\n  core              283.52 /  1652.70  0.1715\n\nCo-Authored-By: A <a@b>\n"
+    );
+    assert_eq!(runner.calls()[0][3], "core");
+    remove_dir_all(path.parent().expect("in the test's directory")).ok();
+}
+
 // A message file git cannot hand over is a hook that cannot do its work: it
 // fails naming the file, and git stops the commit.
 #[test]

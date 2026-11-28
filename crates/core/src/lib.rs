@@ -15,9 +15,12 @@
 //!   the `SystemCommandRunner` that runs the real tools.
 //! - [`gates`]: the `Gate` trait, `Stage`, the sequence that stops at the
 //!   first failure, the failures they report, and a gate per tool --
-//!   stern4rust, dry4rust, crap4rust, cargo-llvm-cov, twin4rust,
-//!   iceberg4rust, cargo-deny.
+//!   stern4rust, cargo-shear, dry4rust, crap4rust, cargo-llvm-cov,
+//!   twin4rust, iceberg4rust, cargo-deny, the lock sync -- and the
+//!   technology-free boundary, read with syn.
 //! - [`crap`]: crap4rust's JSON report, found behind its test run's output.
+//! - [`shear`]: the exceptions a workspace makes to cargo-shear, each held to
+//!   its reason.
 //! - [`scores`]: the commit scoring -- grip and braintax of the staged
 //!   library, written into a commit message by `ScoringHook`, a `commit-msg`
 //!   hook's one call.
@@ -30,3 +33,4 @@ pub mod crap;
 pub mod gates;
 pub mod process;
 pub mod scores;
+pub mod shear;
