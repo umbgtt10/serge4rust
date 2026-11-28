@@ -45,6 +45,13 @@ The crate's versions.
   ripe4rust's gate says them, and `From<SourceReadFailure>`.
 - `syn` 3, `full` and `visit`, which the library's tree already held through `serde_derive`. `rust-version` stays
   1.85: the library builds, and its tests pass, on 1.85.0 with syn 3.0.10, whose own floor is 1.71.
+- `ScoringHook::single_crate(&runner, directory)`, beside `new`: a library of one crate whose directory sits at the
+  repository's root -- `core`, say, as ripe4rust's -- scored as staged, its block titled with that directory and
+  holding the crate's row alone, with no total line: `Grip / braintax, core/ (...):` and `  core ...`, byte for byte
+  ripe4rust's. `new` could not score it: it reads each crate under the library's directory. Beneath it,
+  `LibraryScorer::single_crate(...)`, `ScoreSheet::without_total(...)`, `LibraryFiles::holds_source(directory, files)`
+  -- `LibraryFiles::crates` asks it of each crate's directory -- and `ScoreFailure::NoSource { directory }`, a single
+  crate with nothing staged: `<directory>/ has no staged source file`. `new`'s block, words and failures are 0.3.1's.
 
 ## [0.3.1] — 2026-11-28
 

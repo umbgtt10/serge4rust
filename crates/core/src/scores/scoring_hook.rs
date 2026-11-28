@@ -23,6 +23,16 @@ pub struct ScoringHook<'a> {
 }
 
 impl<'a> ScoringHook<'a> {
+    // A library of one crate whose directory sits at the repository's root:
+    // the block names that directory, with the crate's row alone.
+    pub fn single_crate(runner: &'a dyn CommandRunner, directory: String) -> Self {
+        let scratch = ScratchDirectory::new(temp_dir(), id());
+        Self {
+            scorer: LibraryScorer::single_crate(runner, scratch.path(), directory),
+            scratch,
+        }
+    }
+
     pub fn new(runner: &'a dyn CommandRunner, directory: String, crates: Vec<String>) -> Self {
         let scratch = ScratchDirectory::new(temp_dir(), id());
         Self {

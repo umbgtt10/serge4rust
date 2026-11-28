@@ -73,3 +73,34 @@ fn crates_of_a_listing_with_no_source_is_empty() {
     // Assert
     assert!(crates.is_empty(), "{crates:?}");
 }
+
+#[test]
+fn holds_source_of_a_listing_with_a_source_file_under_the_directory_is_true() {
+    // Arrange
+    let files = listing(&["core/Cargo.toml", "core/src/lib.rs", "cli/src/main.rs"]);
+
+    // Act
+    let holds = LibraryFiles::holds_source("core", &files);
+
+    // Assert
+    assert!(holds);
+}
+
+// A manifest, a test or a note is no source to score, and neither is another
+// directory's source.
+#[test]
+fn holds_source_of_a_listing_without_a_source_file_under_the_directory_is_false() {
+    // Arrange
+    let files = listing(&[
+        "core/Cargo.toml",
+        "core/src/NOTES.md",
+        "core/tests/all_tests.rs",
+        "cli/src/main.rs",
+    ]);
+
+    // Act
+    let holds = LibraryFiles::holds_source("core", &files);
+
+    // Assert
+    assert!(!holds);
+}
