@@ -4,6 +4,12 @@ The crate's versions.
 
 ## [Unreleased]
 
+#### Added
+- `DryGate::excluding(...)`, beside `new`, with the paths to leave out of the scan: `--exclude <path>`, once each,
+  after `--path` and before the baseline. A workspace scanned from its root, with its xtask and its tests excluded by
+  full path, sees a copy from one crate into another, as ripe4rust's gate does. `new` excludes nothing and passes the
+  arguments it passed in 0.3.1.
+
 ## [0.3.1] — 2026-11-28
 
 #### Added
