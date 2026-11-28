@@ -44,3 +44,7 @@ stage1: sync
 # xtask/src/main.rs.
 stage2:
     cargo xtask stage2
+
+# The upgrades ripe4rust judges ripe against both stages: a plan, none applied.
+ripe:
+    cargo ripe4rust plan

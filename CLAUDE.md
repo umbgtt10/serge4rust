@@ -68,6 +68,16 @@ only to drop groups that are gone, at the same floor:
 `cargo install --locked cargo-shear`
 `cargo install --locked cargo-deny`
 
+### Upgrades are planned by ripe4rust
+
+`just ripe` runs `cargo ripe4rust plan`: every upgrade the workspace could
+take, judged ripe, worth asking about or not yet, against the gates
+`[workspace.metadata.ripe4rust]` declares in `Cargo.toml` -- `just stage1`,
+then `just stage2`. It prints the plan and applies nothing; applying an
+upgrade is a change of its own, on the owner's word.
+
+`cargo install cargo-ripe4rust`
+
 ### Every commit carries the library's scores
 
 Every commit message carries the grip and braintax of the library's crate,
