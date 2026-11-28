@@ -25,16 +25,9 @@ default:
 hooks:
     git config core.hooksPath .githooks
 
-# The lock file to the newest compatible version of every dependency, while
-# the library is in development: what a repository's xtask resolves when it
-# takes the next release. A cargo built-in, so stage 1 still needs none of the
-# house tools; it does need the network. Commit what it moves on its own.
-sync:
-    cargo xtask sync
-
-# The sync, then formatting, clippy and tests -- cargo built-ins only, so it
-# works on a fresh checkout with none of the house tools installed.
-stage1: sync
+# Formatting, clippy and tests -- cargo built-ins only, so it works on a fresh
+# checkout with none of the house tools installed.
+stage1:
     cargo fmt {{fmt_mode}}
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace

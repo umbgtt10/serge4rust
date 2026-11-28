@@ -200,5 +200,7 @@ one of those still compiles. beggar's, cartel's and faction's xtasks were checke
 - Every repository declares its stages as ripe4rust's gates (`[workspace.metadata.ripe4rust] gates = [...]`), so
   an upgrade can be judged ripe rather than asked.
 - A `ripe` gate reports the plan and fails nothing: an upgrade being available is no breakage.
-- To decide: whether the stage-one lock sync takes only what ripe4rust judges ripe, rather than every compatible
-  version.
+- Decided, at the owner's word: stage 1 runs no lock sync. ripe4rust's compatible units do that job -- `just ripe`
+  plans each move and the round applies it under the declared gates -- and a blind sync inside them would move more
+  than the upgrade being checked. `CargoUpdateGate` stays in the library; the library's own stage 1 no longer runs
+  it.
