@@ -69,8 +69,11 @@ fn parse_of_output_that_is_not_json_is_unreadable_and_names_the_tool() {
     );
 
     // Assert
-    assert!(
-        matches!(&score, Err(ScoreFailure::Unreadable { tool, .. }) if tool == "cargo-grip4rust"),
-        "{score:?}"
+    assert_eq!(
+        score,
+        Err(ScoreFailure::Unreadable {
+            tool: String::from("cargo-grip4rust"),
+            reason: String::from("expected value at line 1 column 1"),
+        })
     );
 }
