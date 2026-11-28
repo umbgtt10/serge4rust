@@ -9,6 +9,17 @@ The crate's versions.
   after `--path` and before the baseline. A workspace scanned from its root, with its xtask and its tests excluded by
   full path, sees a copy from one crate into another, as ripe4rust's gate does. `new` excludes nothing and passes the
   arguments it passed in 0.3.1.
+- `gates::shear_gate::ShearGate::new(&runner, manifest)`: `cargo shear --locked --deny-warnings <workspace root>`,
+  every declared dependency used, in the section that uses it, labelled `Dependencies`. The exceptions a workspace
+  makes to cargo-shear are read from `cargo metadata` first, and one without its reason fails the gate before
+  cargo-shear runs, since cargo-shear would honour it. Taken from ripe4rust's xtask with its tests.
+- `shear::ignore_reasons::IgnoreReasons`: those exceptions, each `<package>: <crate>`, the workspace's last.
+- `gates::cargo_metadata::CargoMetadata`: `cargo metadata --no-deps --format-version 1` of a manifest, the document
+  a gate reads the members' manifests from; a cargo that fails is a gate that could not run.
+- `GateFailure::UnusedDependency` (`an unused or misplaced dependency`), `GateFailure::UnexplainedIgnores { ignores }`
+  (`cargo-shear ignores without a reason: ...`) and `GateFailure::MetadataUnreadable { reason }`
+  (`could not read cargo metadata: ...`), said as ripe4rust's gate says them.
+- The library holds itself to the shear gate: it runs second in its own stage 2, after stern4rust.
 
 ## [0.3.1] — 2026-11-28
 

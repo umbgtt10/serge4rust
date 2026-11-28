@@ -137,6 +137,15 @@ fn to_string_of_an_unread_report_carries_what_the_tool_left() {
     );
 }
 
+#[test]
+fn to_string_of_an_unused_or_misplaced_dependency_says_so() {
+    // Arrange & Act
+    let shown = GateFailure::UnusedDependency.to_string();
+
+    // Assert
+    assert_eq!(shown, "an unused or misplaced dependency");
+}
+
 // Singular when there is one: the reason is the gate's failure line, and "1
 // crappy functions detected" reads as a bug in the gate rather than as a
 // finding about the code.
@@ -156,6 +165,28 @@ fn to_string_of_crappy_functions_agrees_with_their_number() {
             String::from("1 crappy function detected"),
             String::from("3 crappy functions detected")
         ]
+    );
+}
+
+// An exception cargo-shear would honour, with no reason given for it, names
+// its owner and its crate, each once, in the order they were found.
+#[test]
+fn to_string_of_exceptions_without_a_reason_names_each() {
+    // Arrange
+    let failure = GateFailure::UnexplainedIgnores {
+        ignores: vec![
+            String::from("widget: proc-macro2"),
+            String::from("workspace: anyhow"),
+        ],
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "cargo-shear ignores without a reason: widget: proc-macro2, workspace: anyhow"
     );
 }
 
@@ -217,5 +248,22 @@ fn to_string_of_uncovered_code_without_a_reason_names_the_scope_and_the_subject(
     assert_eq!(
         shown,
         "every tier leaves lines, regions or functions of widget uncovered"
+    );
+}
+
+#[test]
+fn to_string_of_unreadable_metadata_carries_why() {
+    // Arrange
+    let failure = GateFailure::MetadataUnreadable {
+        reason: String::from("expected value at line 1 column 1"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not read cargo metadata: expected value at line 1 column 1"
     );
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Umberto Gotti
 // SPDX-License-Identifier: MIT
 
+pub mod cargo_metadata;
 pub mod cargo_subcommand;
 pub mod coverage_gate;
 pub mod crap_gate;
@@ -9,6 +10,7 @@ pub mod dry_gate;
 pub mod gate;
 pub mod gate_failure;
 pub mod iceberg_gate;
+pub mod shear_gate;
 pub mod stage;
 pub mod stage_failure;
 pub mod stern_gate;

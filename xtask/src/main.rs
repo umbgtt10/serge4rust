@@ -8,6 +8,7 @@ use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stern_gate::SternGate;
 use serge4rust::gates::twin_gate::TwinGate;
@@ -74,7 +75,12 @@ fn run_stage2() -> ExitCode {
         vec![String::from(LIBRARY_PACKAGE), String::from(XTASK_PACKAGE)],
     );
 
-    // Second, for the same reason stern4rust is first: removing a duplicate
+    // Second: every declared dependency used, in the section that uses it. Its
+    // corrections edit manifests only, so they move nothing the gates behind it
+    // measure, and it costs a second.
+    let shear = ShearGate::new(&runner, manifest_path.clone());
+
+    // Third, for the same reason stern4rust is first: removing a duplicate
     // moves code between files, which changes what the gates behind it measure.
     // The library's source, what dry4rust.toml leaves in, against a baseline
     // that records nothing: the one near-duplicate that came with the code from
@@ -123,7 +129,9 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = vec![&stern, &dry, &crap, &coverage, &twin, &iceberg, &deny];
+    let gates: Vec<&dyn Gate> = vec![
+        &stern, &shear, &dry, &crap, &coverage, &twin, &iceberg, &deny,
+    ];
 
     match Stage::new(gates).run() {
         Ok(()) => {

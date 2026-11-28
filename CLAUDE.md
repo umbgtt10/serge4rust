@@ -41,11 +41,11 @@ Stage 1 is formatting, clippy over every target and tests -- cargo built-ins
 only, so it works on a fresh checkout with none of the house tools installed.
 
 Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
-over itself -- stern4rust, dry4rust against `dry4rust-baseline.json`,
-crap4rust, coverage by cargo-llvm-cov, twin4rust, iceberg4rust and cargo-deny,
-in that order. A gate this library provides is a gate it holds itself to.
-stern runs over `serge4rust` **and** `xtask`; the rest over the library,
-`serge4rust`. Coverage holds the library to every line, region and function,
+over itself -- stern4rust, cargo-shear, dry4rust against
+`dry4rust-baseline.json`, crap4rust, coverage by cargo-llvm-cov, twin4rust,
+iceberg4rust and cargo-deny, in that order. A gate this library provides is a
+gate it holds itself to. stern runs over `serge4rust` **and** `xtask`, and
+cargo-shear over the workspace; the rest over the library, `serge4rust`. Coverage holds the library to every line, region and function,
 and clears the coverage data before it measures. dry4rust scans `crates/`,
 what `dry4rust.toml` leaves in, at the floor of 25 the *4rust tools use; its
 baseline is empty since 0.3.0 took the near-duplicate out (`CargoSubcommand`),
@@ -60,6 +60,7 @@ only to drop groups that are gone, at the same floor:
 `cargo install cargo-llvm-cov`
 `cargo install cargo-twin4rust`
 `cargo install cargo-iceberg4rust`
+`cargo install --locked cargo-shear`
 `cargo install --locked cargo-deny`
 
 ### Every commit carries the library's scores

@@ -32,6 +32,9 @@ pub enum GateFailure {
         baseline: String,
     },
     Launch(LaunchFailure),
+    MetadataUnreadable {
+        reason: String,
+    },
     NotInstalled {
         binary: String,
     },
@@ -47,6 +50,9 @@ pub enum GateFailure {
         subject: String,
         reason: Option<String>,
     },
+    UnexplainedIgnores {
+        ignores: Vec<String>,
+    },
     Unmirrored,
     Unreported {
         failure: ReportFailure,
@@ -54,6 +60,7 @@ pub enum GateFailure {
         stderr: String,
         stdout_tail: String,
     },
+    UnusedDependency,
 }
 
 impl From<LaunchFailure> for GateFailure {
@@ -80,6 +87,9 @@ impl fmt::Display for GateFailure {
                 write!(formatter, "duplication was added beyond {baseline}")
             }
             Self::Launch(failure) => write!(formatter, "{failure}"),
+            Self::MetadataUnreadable { reason } => {
+                write!(formatter, "could not read cargo metadata: {reason}")
+            }
             Self::NotInstalled { binary } => write!(
                 formatter,
                 "{binary} is not installed -- run: cargo install {binary}"
@@ -103,6 +113,11 @@ impl fmt::Display for GateFailure {
                 formatter,
                 "{scope} leaves lines, regions or functions of {subject} uncovered -- {reason}"
             ),
+            Self::UnexplainedIgnores { ignores } => write!(
+                formatter,
+                "cargo-shear ignores without a reason: {}",
+                ignores.join(", ")
+            ),
             Self::Unmirrored => write!(formatter, "source files without a mirrored test"),
             Self::Unreported {
                 failure,
@@ -113,6 +128,7 @@ impl fmt::Display for GateFailure {
                 formatter,
                 "{failure} (exit code {exit_code:?})\nstderr: {stderr}\nstdout tail:\n{stdout_tail}"
             ),
+            Self::UnusedDependency => write!(formatter, "an unused or misplaced dependency"),
         }
     }
 }
