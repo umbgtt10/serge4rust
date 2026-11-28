@@ -2,13 +2,14 @@
 # name; 0.2.0 is the first release with an API, taken from beggar's xtask;
 # 0.3.0 lets a repository's own gate fail in its own words and its runner hand
 # processes an environment, holds the commit-msg hook in one call, clears the
-# coverage data before it measures, and makes the failures non-exhaustive.
+# coverage data before it measures, and makes the failures non-exhaustive;
+# 0.3.1 lets a stage's second coverage gate reuse the first's build.
 #
 # `rust-version` measured again at 0.3.0: the library builds, and its tests
 # pass, on 1.85.0. Measure it again whenever it reaches for a newer feature.
 [package]
 name = "serge4rust"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"

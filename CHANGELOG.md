@@ -4,6 +4,15 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-11-28
+
+#### Added
+- `CoverageGate::reusing_build(...)`, beside `new`, with the same arguments: a coverage gate that measures on the
+  build an earlier coverage gate of the same stage left, without clearing the coverage data first. A stage with two
+  coverage gates -- every tier, then one tier alone -- cleared twice and built every dependency twice; the second
+  gate built this way builds only what cargo-llvm-cov cleans before every run, the workspace members, and the
+  profiles are still fresh. `new` clears first, as in 0.3.0.
+
 ## [0.3.0] — 2026-11-27
 
 What the next repositories need to move onto serge4rust, and what beggar's and cartel's `main.rs` still repeated,

@@ -21,6 +21,13 @@ const BINARY: &str = "cargo-llvm-cov";
 // directory goes, not `--workspace`'s part of it: that part is what the
 // current cargo's own layout names, and binaries built under another layout
 // -- 1.99's beside 1.100's -- survive it.
+//
+// A second coverage gate of the same stage -- one tier alone, after every
+// tier -- is built to reuse the build the first left: the same compiler made
+// it, once the first had cleared what another left, so clearing it again would
+// only make cargo build every dependency anew. cargo-llvm-cov still removes
+// the earlier run's profiles and the workspace members' own artifacts, as it
+// does before every run.
 pub struct CoverageGate<'a> {
     runner: &'a dyn CommandRunner,
     manifest_path: String,
@@ -28,6 +35,7 @@ pub struct CoverageGate<'a> {
     tier: Option<String>,
     subject: String,
     reason: Option<String>,
+    clears: bool,
 }
 
 impl<'a> CoverageGate<'a> {
@@ -46,6 +54,21 @@ impl<'a> CoverageGate<'a> {
             tier,
             subject,
             reason,
+            clears: true,
+        }
+    }
+
+    pub fn reusing_build(
+        runner: &'a dyn CommandRunner,
+        manifest_path: String,
+        packages: Vec<String>,
+        tier: Option<String>,
+        subject: String,
+        reason: Option<String>,
+    ) -> Self {
+        Self {
+            clears: false,
+            ..Self::new(runner, manifest_path, packages, tier, subject, reason)
         }
     }
 
@@ -81,7 +104,9 @@ impl Gate for CoverageGate<'_> {
                 binary: String::from(BINARY),
             });
         }
-        self.cleared()?;
+        if self.clears {
+            self.cleared()?;
+        }
         let mut args = vec![
             String::from("llvm-cov"),
             String::from("--manifest-path"),
