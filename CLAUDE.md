@@ -95,9 +95,11 @@ gates, taking them from `crates/core` by path. A crate at the repository root
 would put `xtask/` inside its package directory, and stern would read the
 xtask's files as the crate's.
 
-The library is four modules: `process/` (the command runner), `gates/` (the
-gate trait, the sequence, the failures and a gate per tool), `crap/` (reading
-crap4rust's report) and `scores/` (the commit scoring). `crates/core/tests/` is
+The library is five modules: `process/` (the command runner), `gates/` (the
+gate trait, the sequence, the failures and a gate per tool, the
+technology-free boundary's seams in `gates/boundary/`), `crap/` (reading
+crap4rust's report), `shear/` (cargo-shear's exceptions and their reasons) and
+`scores/` (the commit scoring). `crates/core/tests/` is
 its unit tier, one test file per source file, under every rule; the fakes every
 gate test shares are in `tests/gates/support/`.
 

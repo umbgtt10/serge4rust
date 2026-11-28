@@ -16,7 +16,8 @@
 //! - [`gates`]: the `Gate` trait, `Stage`, the sequence that stops at the
 //!   first failure, the failures they report, and a gate per tool --
 //!   stern4rust, cargo-shear, dry4rust, crap4rust, cargo-llvm-cov,
-//!   twin4rust, iceberg4rust, cargo-deny.
+//!   twin4rust, iceberg4rust, cargo-deny, the lock sync -- and the
+//!   technology-free boundary, read with syn.
 //! - [`crap`]: crap4rust's JSON report, found behind its test run's output.
 //! - [`shear`]: the exceptions a workspace makes to cargo-shear, each held to
 //!   its reason.

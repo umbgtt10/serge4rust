@@ -4,6 +4,12 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-11-28
+
+What ripe4rust's xtask ran that the library did not, held here so it keeps only its `main.rs`: three gates, and two
+things two gates could not say. Everything is added beside what was there -- a constructor, a type, a module, a
+variant of a non-exhaustive failure -- so a repository on 0.3.1 builds and gates as before.
+
 #### Added
 - `DryGate::excluding(...)`, beside `new`, with the paths to leave out of the scan: `--exclude <path>`, once each,
   after `--path` and before the baseline. A workspace scanned from its root, with its xtask and its tests excluded by
