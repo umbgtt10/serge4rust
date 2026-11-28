@@ -26,6 +26,25 @@ The crate's versions.
   with its tests.
 - The library's stage 1 starts with that sync, `cargo xtask sync`, as ripe4rust's does: a gate it provides is a gate
   it holds itself to.
+- `gates::boundary_gate::BoundaryGate::new(&runner, &sources, &dependencies, &attributes, manifest, rule)`, labelled
+  `Technology-free core`: a package kept free of technology. Its manifest names only the crates the rule allows, in
+  any section (`cargo metadata`); its crate root carries the inner attributes the rule requires -- `no_std`,
+  `forbid(unsafe_code)`; and no `.rs` file under the directories the rule names reaches its forbidden modules,
+  macros or methods, or `extern crate std` -- read with syn, so a string literal is data. Every finding is reported at
+  once, manifest, root, then files. Everything a repository sets is the rule's, `gates::boundary::boundary_rule::
+  BoundaryRule`: package, allowed crates, crate root, required attributes, directories, forbidden modules, macros and
+  methods. Taken from ripe4rust's xtask, which iceberg4rust's shares, with its tests.
+- Its seams, in `gates::boundary`: `SourceFiles`, the trait source is read through, with `DiskSourceFiles` on disk and
+  its `SourceReadFailure`; `PackageDependencies`, a package's crates read from `cargo metadata`;
+  `CrateRootAttributes`, a root's inner attributes as they read; `TechnologyUseCollector`, what one parsed file
+  reaches; and `SourceScan`, the root's and the files' findings, the half of ripe4rust's gate that held its file risk
+  above this library's ceiling of 5. `DiskSourceFiles` lists every directory through one listing, so a subdirectory
+  that cannot be read fails the walk as the first does.
+- `GateFailure::Breached { findings }` (one finding a line), `NotInWorkspace { package }`,
+  `NothingScanned { package }`, `SourceUnreadable(SourceReadFailure)` and `Unparsable { file, reason }`, said as
+  ripe4rust's gate says them, and `From<SourceReadFailure>`.
+- `syn` 3, `full` and `visit`, which the library's tree already held through `serde_derive`. `rust-version` stays
+  1.85: the library builds, and its tests pass, on 1.85.0 with syn 3.0.10, whose own floor is 1.71.
 
 ## [0.3.1] — 2026-11-28
 

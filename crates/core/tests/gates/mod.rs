@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Umberto Gotti
 // SPDX-License-Identifier: MIT
 
+pub mod boundary;
+pub mod boundary_gate_tests;
 pub mod cargo_metadata_tests;
 pub mod cargo_subcommand_tests;
 pub mod cargo_update_gate_tests;

@@ -5,8 +5,10 @@
 // the failures changed what a test can match and not what a reader sees.
 
 use serge4rust::crap::report_failure::ReportFailure;
+use serge4rust::gates::boundary::source_read_failure::SourceReadFailure;
 use serge4rust::gates::gate_failure::GateFailure;
 use serge4rust::process::launch_failure::LaunchFailure;
+use std::path::PathBuf;
 
 #[test]
 fn from_a_launch_failure_wraps_it() {
@@ -18,6 +20,28 @@ fn from_a_launch_failure_wraps_it() {
 
     // Assert
     assert_eq!(failure, GateFailure::Launch(launch));
+}
+
+// What a technology-free package was found to reach, one finding a line, in
+// the order the gate found them: its manifest, its root, then its files.
+#[test]
+fn to_string_of_a_breached_boundary_puts_each_finding_on_its_line() {
+    // Arrange
+    let failure = GateFailure::Breached {
+        findings: vec![
+            String::from("widget depends on walkdir, which its rule does not allow"),
+            String::from("/w/widget/src/a.rs uses std::fs"),
+        ],
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "widget depends on walkdir, which its rule does not allow\n/w/widget/src/a.rs uses std::fs"
+    );
 }
 
 #[test]
@@ -72,6 +96,18 @@ fn to_string_of_a_missing_tool_says_how_to_install_it() {
     );
 }
 
+#[test]
+fn to_string_of_a_package_not_in_the_workspace_names_it() {
+    // Arrange & Act
+    let shown = GateFailure::NotInWorkspace {
+        package: String::from("widget"),
+    }
+    .to_string();
+
+    // Assert
+    assert_eq!(shown, "widget is not in the workspace");
+}
+
 // A gate of a repository's own, which no other repository runs, fails in its
 // own words, said as it gives them.
 #[test]
@@ -86,6 +122,36 @@ fn to_string_of_a_repositorys_own_failure_is_its_reason() {
 
     // Assert
     assert_eq!(shown, "the smoke run failed, exit code Some(1)");
+}
+
+#[test]
+fn to_string_of_a_scan_that_saw_nothing_names_the_package() {
+    // Arrange & Act
+    let shown = GateFailure::NothingScanned {
+        package: String::from("widget"),
+    }
+    .to_string();
+
+    // Assert
+    assert_eq!(shown, "no source file of widget was scanned");
+}
+
+#[test]
+fn to_string_of_a_source_unread_is_the_read_failures() {
+    // Arrange
+    let failure = GateFailure::SourceUnreadable(SourceReadFailure {
+        path: PathBuf::from("/w/widget/src"),
+        reason: String::from("No such file or directory"),
+    });
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not read /w/widget/src: No such file or directory"
+    );
 }
 
 #[test]
@@ -114,6 +180,24 @@ fn to_string_of_added_duplication_names_the_baseline() {
 
     // Assert
     assert_eq!(shown, "duplication was added beyond dry4rust-baseline.json");
+}
+
+#[test]
+fn to_string_of_an_unparsable_source_names_the_file_and_why() {
+    // Arrange
+    let failure = GateFailure::Unparsable {
+        file: String::from("/w/widget/src/broken.rs"),
+        reason: String::from("expected identifier"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not parse /w/widget/src/broken.rs: expected identifier"
+    );
 }
 
 #[test]
