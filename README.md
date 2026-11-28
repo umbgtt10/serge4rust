@@ -49,7 +49,7 @@ beside what was there. Repositories move onto it one at a time, each when its
 | [`cargo-twin4rust`](https://crates.io/crates/cargo-twin4rust) | does every source file have its mirrored test file? | `TwinGate` | manifest, packages |
 | [`cargo-iceberg4rust`](https://crates.io/crates/cargo-iceberg4rust) | is any file's private implementation risk too high? | `IcebergGate` | manifest, packages, ceiling |
 | `cargo-deny` | do the dependencies carry an advisory, a refused licence or a foreign source? | `DenyGate` | manifest, advisory-database fetch attempts |
-| `cargo update` | the lock file to the newest compatible version of every dependency -- stage 1's first step | `CargoUpdateGate` | manifest |
+| `cargo update` | the lock file to the newest compatible version of every dependency | `CargoUpdateGate` | manifest |
 | [`syn`](https://crates.io/crates/syn) | does a `no_std` package stay free of technology -- its manifest, its crate root's attributes, what its files reach? | `BoundaryGate` | manifest, a `BoundaryRule`, and the seams source is read through |
 
 - **A technology-free core** (`gates::boundary`): `BoundaryGate` holds a package to a `BoundaryRule` -- the crates
@@ -180,16 +180,17 @@ over the library, and scores it.
 ## Quality gates
 
 ```sh
-just stage1   # the lock sync, format, clippy and the tests
+just stage1   # format, clippy and the tests
 just stage2   # house rules, unused dependencies, duplication, CRAP, coverage, mirrored tests, file risk, supply chain
 ```
 
-A gate this library provides is a gate it holds itself to: stage 1 starts with its own `CargoUpdateGate`, and stage
-2 is its own `xtask`, running stern4rust over the library and the xtask, cargo-shear over the workspace, and
-dry4rust, crap4rust, cargo-llvm-cov -- every line, region and function -- twin4rust, iceberg4rust and cargo-deny
-over the library. The one gate it cannot hold itself to is the technology-free core's: the library runs processes
-and reads files, which is its work, and is not `no_std`. `just hooks`, once a clone, has every commit message carry the
-library's grip and braintax, through the library's own `ScoringHook`.
+A gate this library provides is a gate it holds itself to: stage 2 is its own `xtask`, running stern4rust over the
+library and the xtask, cargo-shear over the workspace, and dry4rust, crap4rust, cargo-llvm-cov -- every line, region
+and function -- twin4rust, iceberg4rust and cargo-deny over the library. The one gate it cannot hold itself to is
+the technology-free core's: the library runs processes and reads files, which is its work, and is not `no_std`. Nor
+does stage 1 run `CargoUpdateGate`: `just ripe` plans each compatible move and the round applies it under both
+stages, where a blind sync would move more than the upgrade being checked. `just hooks`, once a clone, has every
+commit message carry the library's grip and braintax, through the library's own `ScoringHook`.
 
 ---
 

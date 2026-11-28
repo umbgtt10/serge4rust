@@ -4,6 +4,12 @@ The crate's versions.
 
 ## [Unreleased]
 
+#### Changed
+- The library's stage 1 no longer starts with the lock sync: `just sync` and `cargo xtask sync` are gone. `just ripe`
+  plans each compatible move and the round applies it under both stages; a blind sync inside them moved more than the
+  upgrade being checked. `gates::cargo_update_gate::CargoUpdateGate` is unchanged, there for a repository that wants
+  it.
+
 ## [0.3.3] — 2026-11-28
 
 How a run ended, said as the house's xtasks said it before serge4rust, and a program started in a directory of the
