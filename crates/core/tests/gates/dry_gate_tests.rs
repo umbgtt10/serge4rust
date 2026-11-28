@@ -104,6 +104,23 @@ fn run_passes_each_exclusion_between_the_path_and_the_baseline() {
     );
 }
 
+// No exit code at all is a run a signal ended before dry4rust could judge
+// anything: it could not run, and says how it ended.
+#[test]
+fn run_terminated_by_a_signal_reports_it_could_not_run() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_streaming_code(None);
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(
+        result.map_err(|failure| failure.to_string()),
+        Err(String::from("could not run, terminated by signal"))
+    );
+}
+
 #[test]
 fn run_with_a_tool_that_cannot_launch_fails_with_the_launch() {
     // Arrange
@@ -166,7 +183,7 @@ fn run_with_exit_code_two_reports_the_exit_code() {
     // Assert
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
-        Err(String::from("could not run, exit code Some(2)"))
+        Err(String::from("could not run, exit code 2"))
     );
 }
 

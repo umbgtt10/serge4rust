@@ -114,14 +114,14 @@ fn to_string_of_a_package_not_in_the_workspace_names_it() {
 fn to_string_of_a_repositorys_own_failure_is_its_reason() {
     // Arrange
     let failure = GateFailure::Own {
-        reason: String::from("the smoke run failed, exit code Some(1)"),
+        reason: String::from("the smoke run failed, exit code 1"),
     };
 
     // Act
     let shown = failure.to_string();
 
     // Assert
-    assert_eq!(shown, "the smoke run failed, exit code Some(1)");
+    assert_eq!(shown, "the smoke run failed, exit code 1");
 }
 
 #[test]
@@ -154,6 +154,20 @@ fn to_string_of_a_source_unread_is_the_read_failures() {
     );
 }
 
+// A process a signal ended has no exit code at all, and says so in words
+// rather than as an absent value.
+#[test]
+fn to_string_of_a_tool_that_a_signal_ended_says_it_was_terminated() {
+    // Arrange
+    let failure = GateFailure::CouldNotRun { exit_code: None };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(shown, "could not run, terminated by signal");
+}
+
 #[test]
 fn to_string_of_a_tool_that_could_not_run_names_its_exit_code() {
     // Arrange
@@ -165,7 +179,7 @@ fn to_string_of_a_tool_that_could_not_run_names_its_exit_code() {
     let shown = failure.to_string();
 
     // Assert
-    assert_eq!(shown, "could not run, exit code Some(101)");
+    assert_eq!(shown, "could not run, exit code 101");
 }
 
 #[test]
@@ -216,8 +230,29 @@ fn to_string_of_an_unread_report_carries_what_the_tool_left() {
     // Assert
     assert_eq!(
         shown,
-        "could not find a JSON report in crap4rust's output (exit code Some(101))\n\
+        "could not find a JSON report in crap4rust's output (exit code 101)\n\
          stderr: error: cargo llvm-cov failed\nstdout tail:\nline 1\nline 2"
+    );
+}
+
+#[test]
+fn to_string_of_an_unread_report_from_a_run_a_signal_ended_says_it_was_terminated() {
+    // Arrange
+    let failure = GateFailure::Unreported {
+        failure: ReportFailure::NotFound,
+        exit_code: None,
+        stderr: String::new(),
+        stdout_tail: String::from("line 1"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "could not find a JSON report in crap4rust's output (terminated by signal)\n\
+         stderr: \nstdout tail:\nline 1"
     );
 }
 

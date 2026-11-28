@@ -3,6 +3,7 @@
 
 use crate::process::command_outcome::CommandOutcome;
 use crate::process::command_runner::CommandRunner;
+use crate::process::directory_runner::DirectoryRunner;
 use crate::process::launch_failure::LaunchFailure;
 use crate::process::search_path::SearchPath;
 use std::env::var_os;
@@ -35,6 +36,13 @@ impl SystemCommandRunner {
         );
         command
     }
+
+    fn stream(mut command: Command, program: &str) -> Result<Option<i32>, LaunchFailure> {
+        command
+            .status()
+            .map(|status| status.code())
+            .map_err(|error| LaunchFailure::new(program, &error.to_string()))
+    }
 }
 
 impl Default for SystemCommandRunner {
@@ -51,10 +59,7 @@ impl CommandRunner for SystemCommandRunner {
     }
 
     fn run_streaming(&self, program: &str, args: &[String]) -> Result<Option<i32>, LaunchFailure> {
-        self.command(program, args)
-            .status()
-            .map(|status| status.code())
-            .map_err(|error| LaunchFailure::new(program, &error.to_string()))
+        Self::stream(self.command(program, args), program)
     }
 
     fn run_capturing(
@@ -72,5 +77,21 @@ impl CommandRunner for SystemCommandRunner {
             String::from_utf8_lossy(&output.stdout).into_owned(),
             String::from_utf8_lossy(&output.stderr).into_owned(),
         ))
+    }
+}
+
+// A process started in a directory of the caller's choosing, with the same
+// environment as every other process this runner starts. A directory that is
+// not there is a program that never started.
+impl DirectoryRunner for SystemCommandRunner {
+    fn run_streaming_in(
+        &self,
+        directory: &str,
+        program: &str,
+        args: &[String],
+    ) -> Result<Option<i32>, LaunchFailure> {
+        let mut command = self.command(program, args);
+        command.current_dir(directory);
+        Self::stream(command, program)
     }
 }

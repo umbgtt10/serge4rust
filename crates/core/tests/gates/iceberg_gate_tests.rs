@@ -90,7 +90,7 @@ fn run_with_exit_code_one_reports_the_exit_code() {
     // Assert
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
-        Err(String::from("could not run, exit code Some(1)"))
+        Err(String::from("could not run, exit code 1"))
     );
 }
 

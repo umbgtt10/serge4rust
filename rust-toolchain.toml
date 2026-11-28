@@ -3,8 +3,10 @@
 # `cargo fmt --check` accepts. It is the release the sibling repositories pin. Bump it in its own commit, with
 # the gates.
 #
+# 1.100.1 since 2026-11-28, when `cargo ripe4rust plan` judged it ripe against both stages, from 1.99.1.
+#
 # It pins the compiler that builds and gates this repository, not the one its users need: `cargo install` builds
 # with the user's own toolchain, and `rust-version` states the minimum.
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy", "llvm-tools"]

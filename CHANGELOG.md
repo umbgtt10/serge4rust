@@ -4,6 +4,47 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-11-28
+
+How a run ended, said as the house's xtasks said it before serge4rust, and a program started in a directory of the
+caller's choosing, which stingy4rust's xtask keeps a copy of. Additive: no public item is removed or re-signatured
+and no trait gains a required method, so a repository on 0.3.2 -- its fakes of serge's traits included -- builds as
+before.
+
+#### Added
+- `process::directory_runner::DirectoryRunner`, a trait of its own beside `CommandRunner`:
+  `run_streaming_in(directory, program, args)`, a program started in a directory of the caller's choosing, its
+  output streamed, answering its exit code, or a `LaunchFailure` when it never started -- a directory that is not
+  there included. `SystemCommandRunner` implements it, with the environment `with_environment` gave it, as every
+  process it starts has. A gate that runs a tool inside a fixture's workspace, as stingy4rust's own-budget gate does,
+  is constructed against it; stingy4rust's xtask keeps a copy of this trait and its system runner only because
+  `CommandRunner` starts every program in the caller's directory. `CommandRunner` is unchanged, so a fake of it
+  needs nothing new.
+- `process::process_end::ProcessEnd { exit_code }`: how a process that ran came to its end, displayed as
+  `exit code <code>` or `terminated by signal` -- the words both failures below use, for a repository's own gate to
+  say it the same way.
+
+#### Changed
+- How a run ended is said plainly. `GateFailure::CouldNotRun` says `could not run, exit code 2` where 0.3.2 said
+  `could not run, exit code Some(2)`, and `could not run, terminated by signal` where it said
+  `could not run, exit code None`: the words the house's xtasks used before serge4rust. `GateFailure::Unreported`
+  says it the same way, `(exit code 101)` and `(terminated by signal)` where it said `(exit code Some(101))` and
+  `(exit code None)`. They are the only two failures that print an exit code, so every gate that meets one it does
+  not document says it so -- stern4rust, cargo-shear, dry4rust, the coverage gate's clear, iceberg4rust,
+  cargo-deny's fetch and check, `cargo metadata` under the shear and boundary gates, the lock sync -- and crap4rust
+  when it leaves no report. The variants and their fields are unchanged; only their text is.
+- The tests hold two things again that the migrations had let go: `ToolScoreParser`'s reason for output that is not
+  JSON, and the dry gate's failure for a run with no exit code.
+- The repository's own toolchain is 1.100.1, from 1.99.1, as `cargo ripe4rust plan` judged it ripe against both
+  stages. It builds and gates this repository only; `rust-version` stays 1.85.
+
+#### Migrating from 0.3.2
+1. Take `serge4rust = "0.3"`, or `cargo update -p serge4rust`: nothing fails to compile.
+2. A test of a repository's own that asserts a failure's text with `Some(..)` or `None` in it takes the plain text:
+   `could not run, exit code 2`, `could not run, terminated by signal`, `(exit code 101)`.
+3. A `DirectoryRunner` kept in a repository's xtask goes: `serge4rust::process::directory_runner::DirectoryRunner`,
+   with `SystemCommandRunner::new()` in place of the system runner the copy kept.
+
 ## [0.3.2] — 2026-11-28
 
 What ripe4rust's xtask ran that the library did not, held here so it keeps only its `main.rs`: three gates, and two

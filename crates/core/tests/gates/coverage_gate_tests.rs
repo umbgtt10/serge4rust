@@ -213,7 +213,7 @@ fn run_with_a_clean_that_fails_reports_it_could_not_run_and_measures_nothing() {
     );
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
-        Err(String::from("could not run, exit code Some(1)"))
+        Err(String::from("could not run, exit code 1"))
     );
 }
 
