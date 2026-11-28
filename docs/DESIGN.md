@@ -1,8 +1,8 @@
 # serge4rust: the plan
 
-Status: **0.3.0 built**: 0.2.0 from beggar's xtask, the pilot, and 0.3.0 for faction, the hook in one call, the
-coverage gate on clean data and the failures non-exhaustive. Beggar and cartel run on 0.2, faction moves onto
-0.3; the other repositories still carry their copies.
+Status: **0.3.1 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
+coverage gate on clean data and the failures non-exhaustive, and 0.3.1, a second coverage gate reusing the first's
+build. Beggar, cartel and faction run on 0.3; the other repositories still carry their copies.
 
 ---
 
@@ -103,6 +103,12 @@ Built on 2026-11-27. 0.2.1, written for faction and never released, is part of i
   toolchain change, test binaries the other compiler left were merged into the report and read as missed
   coverage, as beggar met on 2026-11-27. `--workspace` was not enough: it leaves the binaries of a cargo whose
   layout differs, 1.99's beside 1.100's; the whole coverage directory goes, the dependencies built again.
+- **Cleared once a stage (0.3.1).** A stage with two coverage gates -- every tier, then one tier alone, as
+  beggar's, cartel's and faction's -- paid that rebuild twice. `CoverageGate::reusing_build`, beside `new`, takes
+  the same arguments and skips the clear: the build it measures on is the first gate's, made by the same compiler
+  after the first had cleared. cargo-llvm-cov still removes the earlier run's profiles and the workspace members'
+  artifacts before every run, so nothing of the first gate's measurement reaches the second's. A second
+  constructor rather than a parameter: `new` keeps its meaning, so 0.3.1 breaks no repository.
 - **Coverage over the library itself:** 97.74% of regions, 97.37% of functions, 98.97% of lines at the start,
   100% of each now, held by `CoverageGate` in its own stage 2. To reach the runner's lookup with no `PATH` at all,
   which no test can unset safely, the lookup is a struct of its own, `SearchPath`, handed its directories.

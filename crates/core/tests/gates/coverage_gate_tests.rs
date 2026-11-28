@@ -130,6 +130,51 @@ fn run_of_one_tier_runs_its_tests_alone() {
     );
 }
 
+// A second coverage gate of the same stage measures on the build the first
+// left, made by the same compiler after the first had cleared what another
+// left: clearing it again would only make cargo build every dependency anew.
+#[test]
+fn run_reusing_the_build_measures_without_clearing_it_first() {
+    // Arrange
+    let runner = FakeCommandRunner::new();
+    let gate = CoverageGate::reusing_build(
+        &runner,
+        String::from("Cargo.toml"),
+        vec![String::from("widget")],
+        Some(String::from("conformance")),
+        String::from("widget"),
+        Some(String::from(REASON)),
+    );
+
+    // Act
+    let _ = gate.run();
+
+    // Assert
+    assert_eq!(
+        runner.calls(),
+        vec![
+            [
+                "llvm-cov",
+                "--manifest-path",
+                "Cargo.toml",
+                "--package",
+                "widget",
+                "--summary-only",
+                "--fail-uncovered-lines",
+                "0",
+                "--fail-uncovered-regions",
+                "0",
+                "--fail-uncovered-functions",
+                "0",
+                "--",
+                "conformance::",
+            ]
+            .map(String::from)
+            .to_vec()
+        ]
+    );
+}
+
 #[test]
 fn run_with_a_clean_that_cannot_launch_fails_with_the_launch() {
     // Arrange

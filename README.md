@@ -10,11 +10,12 @@ reaches the others.
 
 `serge4rust` holds the drill once.
 
-**Status: 0.3.0.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
+**Status: 0.3.1.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
 -- taken with its tests and made configurable wherever beggar's words were constants. 0.3.0 holds what the next
 repositories need: a gate of a repository's own fails in its own words, the runner hands every process it starts
 an environment, the commit-msg hook is one call, the coverage gate clears stale data before it measures, and the
-failures are non-exhaustive, so a way to fail added later breaks no repository. Repositories move onto it one at a
+failures are non-exhaustive, so a way to fail added later breaks no repository; 0.3.1 lets a stage's second
+coverage gate reuse the build the first left. Repositories move onto it one at a
 time, each when its `xtask` changes anyway. The plan is in [`docs/DESIGN.md`](docs/DESIGN.md), the releases in
 [`CHANGELOG.md`](CHANGELOG.md), with the migration from 0.2.
 
@@ -95,6 +96,10 @@ let coverage = CoverageGate::new(
     Some(String::from("every line is one the specification asks for")),
 );
 ```
+
+A second coverage gate in the same stage -- one tier alone, after every tier -- is built with
+`CoverageGate::reusing_build(...)`, the same arguments: it measures on the build the first left, which the same
+compiler made once the first had cleared the data, rather than clearing it again and building every dependency anew.
 
 A runner that hands every process it starts a variable -- the name of a run whose logs they write, say:
 
