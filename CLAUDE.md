@@ -37,6 +37,11 @@ Run:
 
 If either gate is not green, the work is not complete.
 
+Both run identically on Windows, Linux and macOS, and CI,
+`.github/workflows/ci.yml`, runs the same two commands on all three -- the
+platforms the repositories building their xtask on this library gate on, and
+no second definition of the gates to drift out of step.
+
 Stage 1 is formatting, clippy over every target and tests -- cargo built-ins
 only, so it works on a fresh checkout with none of the house tools installed.
 It moves no lock file: `just ripe` plans each compatible move, and the round
@@ -64,8 +69,8 @@ only to drop groups that are gone, at the same floor:
 `cargo install cargo-llvm-cov`
 `cargo install cargo-twin4rust`
 `cargo install cargo-iceberg4rust`
-`cargo install --locked cargo-shear`
-`cargo install --locked cargo-deny`
+`cargo install --locked cargo-shear --version 1.14.0`
+`cargo install --locked cargo-deny --version 0.20.2`
 
 ### Upgrades are planned by ripe4rust
 
