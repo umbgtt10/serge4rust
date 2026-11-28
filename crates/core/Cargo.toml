@@ -5,14 +5,16 @@
 # coverage data before it measures, and makes the failures non-exhaustive;
 # 0.3.1 lets a stage's second coverage gate reuse the first's build; 0.3.2
 # takes ripe4rust's gates -- the technology-free boundary, cargo-shear's, the
-# lock sync -- dry4rust's exclusions and a library of one crate's scores.
+# lock sync -- dry4rust's exclusions and a library of one crate's scores;
+# 0.3.3 says how a run ended plainly and starts a program in a directory of
+# the caller's choosing.
 #
 # `rust-version` measured again at 0.3.2, with syn 3 for the boundary gate:
-# the library builds, and its tests pass, on 1.85.0. Measure it again whenever
-# it reaches for a newer feature.
+# the library builds, and its tests pass, on 1.85.0; 0.3.3 reaches for
+# nothing newer. Measure it again whenever it reaches for a newer feature.
 [package]
 name = "serge4rust"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"

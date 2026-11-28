@@ -10,14 +10,16 @@ reaches the others.
 
 `serge4rust` holds the drill once.
 
-**Status: 0.3.2.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
+**Status: 0.3.3.** 0.2.0, the first release with an API, holds the drill beggar's xtask ran -- beggar is the pilot
 -- taken with its tests and made configurable wherever beggar's words were constants. 0.3.0 holds what the next
 repositories need: a gate of a repository's own fails in its own words, the runner hands every process it starts
 an environment, the commit-msg hook is one call, the coverage gate clears stale data before it measures, and the
 failures are non-exhaustive, so a way to fail added later breaks no repository; 0.3.1 lets a stage's second
 coverage gate reuse the build the first left; 0.3.2 takes ripe4rust's gates -- a technology-free core,
 cargo-shear's and the lock sync -- with dry4rust's exclusions and the scores of a library that is one crate, all
-beside what was there, so no repository's gates change. Repositories move onto it one at a time, each when its
+beside what was there, so no repository's gates change; 0.3.3 says how a run ended plainly -- `exit code 2`,
+`terminated by signal` -- and starts a program in a directory of the caller's choosing, `DirectoryRunner`, again
+beside what was there. Repositories move onto it one at a time, each when its
 `xtask` changes anyway. The plan is in [`docs/DESIGN.md`](docs/DESIGN.md), the releases in
 [`CHANGELOG.md`](CHANGELOG.md), with the migration from 0.2.
 

@@ -105,7 +105,7 @@ gates, taking them from `crates/core` by path. A crate at the repository root
 would put `xtask/` inside its package directory, and stern would read the
 xtask's files as the crate's.
 
-The library is five modules: `process/` (the command runner), `gates/` (the
+The library is five modules: `process/` (the command runners), `gates/` (the
 gate trait, the sequence, the failures and a gate per tool, the
 technology-free boundary's seams in `gates/boundary/`), `crap/` (reading
 crap4rust's report), `shear/` (cargo-shear's exceptions and their reasons) and
@@ -142,7 +142,9 @@ parameter its `main.rs` passes, never a constant here.
 A gate's output is what a repository's history and its readers know it by. A
 failure keeps its words through a move or a refactor; a repository that moves
 onto serge4rust sees the same gates, in the same order, with the same verdicts
-and the same lines as before.
+and the same lines as before. How a run ended is said plainly, as the house's
+xtasks said it before serge4rust -- `exit code 2`, `terminated by signal` --
+never as a value's debug form, `Some(2)` or `None`.
 
 ## Orthogonality, trait surface and cognitive complexity
 

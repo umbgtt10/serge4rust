@@ -1,8 +1,9 @@
 # serge4rust: the plan
 
-Status: **0.3.2 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
+Status: **0.3.3 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
 coverage gate on clean data and the failures non-exhaustive, 0.3.1, a second coverage gate reusing the first's
-build, and 0.3.2, ripe4rust's gates. Beggar, cartel and faction run on 0.3; ripe4rust moves with 0.3.2; the other
+build, 0.3.2, ripe4rust's gates, and 0.3.3, plain words for how a run ended and a runner for a directory, which
+stingy4rust's xtask copies. Beggar, cartel and faction run on 0.3; ripe4rust moves with 0.3.2; the other
 repositories still carry their copies.
 
 ---
@@ -160,6 +161,37 @@ cartel's and faction's gates are what they were.
   lock sync, `cargo xtask sync`, as ripe4rust's does, while the library is in development. The technology-free gate
   cannot apply here: it asks a package to be `no_std`, to reach no process, file system, environment or stdout, and
   running tools, reading their files and printing their reports is this library's work. Its xtask is the same.
+
+---
+
+## 0.3.3: plain words, and a runner for a directory
+
+Built on 2026-11-28. Additive, as 0.3.1 and 0.3.2 were, and held to it: no public item removed or re-signatured,
+and no trait gains a required method -- the repositories implement serge's traits in their test fakes, and every
+one of those still compiles. beggar's, cartel's and faction's xtasks were checked, every target, against it.
+
+- **How a run ended is said plainly,** at the owner's word. `CouldNotRun` printed its `Option` with `{:?}` --
+  `could not run, exit code Some(2)`, `could not run, exit code None` -- which 0.3.2 kept rather than take a second
+  vocabulary for one failure. It now says what the house's xtasks said before serge4rust, for every gate alike:
+  `could not run, exit code 2`, and for a run a signal ended, `could not run, terminated by signal`. `Unreported`,
+  the one other failure that prints an exit code, says it the same way. The words are `ProcessEnd`'s, a record of
+  the exit code with its `Display`, so a repository's own gate can say it as the library does. A variant, a field or
+  a signature: none moved; a repository's test that asserts the old text takes the new.
+- **A program started in a directory of the caller's choosing.** `CommandRunner` starts every program in the
+  caller's directory, so stingy4rust's xtask keeps a `DirectoryRunner` and a `SystemDirectoryRunner` of its own for
+  its own-budget gate, which runs cargo inside a fixture's workspace. `DirectoryRunner` is that trait here,
+  `run_streaming_in(directory, program, args)`, with stingy's semantics -- streamed, the exit code answered, a
+  program that never started a `LaunchFailure` -- and `SystemCommandRunner` implements it, with the environment it
+  hands every process. A trait of its own rather than a method on `CommandRunner`: a required method would break
+  every fake, and a trait here declares rather than implements, so there is no default to give one. Proved with a
+  cargo alias defined in one scratch directory's configuration, under the target directory so the pinned compiler
+  runs: one line of `cargo version` there, no such command beside it, alike on Linux, macOS and Windows, where
+  stingy's test streamed a whole `cargo metadata` document into the log.
+- **Two test strengths restored,** lost in the migrations: `ToolScoreParser`'s not-JSON test asserts the parser's
+  reason again, not only the tool's name, and the dry gate has a test for a run with no exit code.
+- **The toolchain at 1.100.1:** serge's own ripe round, `cargo ripe4rust plan` judging it ripe against both stages,
+  applied and checked as the plan prescribes, the coverage directory removed first. `rust-version` stays 1.85: the
+  code reaches for nothing newer.
 
 ---
 
