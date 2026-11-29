@@ -7,14 +7,16 @@
 # takes ripe4rust's gates -- the technology-free boundary, cargo-shear's, the
 # lock sync -- dry4rust's exclusions and a library of one crate's scores;
 # 0.3.3 says how a run ended plainly and starts a program in a directory of
-# the caller's choosing.
+# the caller's choosing; 0.3.4 has the CRAP gate clear the coverage data
+# before it measures.
 #
 # `rust-version` measured again at 0.3.2, with syn 3 for the boundary gate:
 # the library builds, and its tests pass, on 1.85.0; 0.3.3 reaches for
-# nothing newer. Measure it again whenever it reaches for a newer feature.
+# nothing newer, nor does 0.3.4. Measure it again whenever it reaches for a
+# newer feature.
 [package]
 name = "serge4rust"
-version = "0.3.3"
+version = "0.3.4"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"

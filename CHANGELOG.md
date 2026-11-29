@@ -4,10 +4,15 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.4] — 2026-11-29
+
+The CRAP gate measures from clean data, as the coverage gate has since 0.3.0. Additive in its API: no public item is
+removed or re-signatured and no trait gains a required method, so a repository on 0.3.3 builds as before. One meaning
+moves, and it is the fix: `CrapGate::new` clears the coverage data before crap4rust runs.
+
 #### Added
 - CI: `.github/workflows/ci.yml` runs stages 1 and 2 on Linux, Windows and macOS, as the repositories built on the
   library do.
-
 - `CrapGate::reusing_build(...)`, beside `new`, with the same arguments: a CRAP gate that measures on the build an
   earlier gate of the same stage left -- a CRAP gate, one package each, or a coverage gate -- without clearing the
   coverage data first.
@@ -32,6 +37,17 @@ The crate's versions.
   plans each compatible move and the round applies it under both stages; a blind sync inside them moved more than the
   upgrade being checked. `gates::cargo_update_gate::CargoUpdateGate` is unchanged, there for a repository that wants
   it.
+
+#### Migrating from 0.3.3
+1. Take `serge4rust = "0.3"`, or `cargo update -p serge4rust`: nothing fails to compile, and every `CrapGate::new`
+   now clears before it measures.
+2. A stage clears once, in its first gate to measure coverage: build every later measuring gate of the stage with
+   `reusing_build` -- each CRAP gate after the first, where a stage runs one per package, and a coverage gate behind
+   a CRAP gate. Left as `new`, each clears and builds every dependency again; the verdicts are the same.
+3. A clear of a repository's own ahead of its CRAP gates goes: `CrapGate::new` clears the whole coverage directory,
+   where `cargo llvm-cov clean --workspace` leaves the binaries of a cargo whose layout differs.
+4. A test of a repository's own that fakes the runner under `CrapGate::new` sees two commands, the clear streamed
+   first: an exit code meant for crap4rust is set for its captured run.
 
 ## [0.3.3] — 2026-11-28
 

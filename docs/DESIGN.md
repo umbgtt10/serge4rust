@@ -1,9 +1,9 @@
 # serge4rust: the plan
 
-Status: **0.3.3 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
+Status: **0.3.4 built**: 0.2.0 from beggar's xtask, the pilot, 0.3.0 for faction, the hook in one call, the
 coverage gate on clean data and the failures non-exhaustive, 0.3.1, a second coverage gate reusing the first's
-build, 0.3.2, ripe4rust's gates, and 0.3.3, plain words for how a run ended and a runner for a directory, which
-stingy4rust's xtask copies. Beggar, cartel and faction run on 0.3; ripe4rust moves with 0.3.2; the other
+build, 0.3.2, ripe4rust's gates, 0.3.3, plain words for how a run ended and a runner for a directory, which
+stingy4rust's xtask copies, and 0.3.4, the CRAP gate on clean data too. Beggar, cartel and faction run on 0.3; ripe4rust moves with 0.3.2; the other
 repositories still carry their copies.
 
 ---
