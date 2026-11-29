@@ -44,7 +44,7 @@ beside what was there. Repositories move onto it one at a time, each when its
 | [`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust) | do the house coding rules hold? | `SternGate` | manifest, packages |
 | [`cargo-shear`](https://crates.io/crates/cargo-shear) | is every declared dependency used, in the section that uses it? -- every exception with its reason | `ShearGate` | manifest |
 | [`cargo-dry4rust`](https://crates.io/crates/cargo-dry4rust) | did this change add duplicated code? | `DryGate` | path, baseline, floor (minimum nodes); `excluding`: the paths left out |
-| [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust) | is any function complex and untested? | `CrapGate` | manifest, packages, threshold |
+| [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust) | is any function complex and untested? -- measured from clean data | `CrapGate` | manifest, packages, threshold |
 | [`cargo-llvm-cov`](https://crates.io/crates/cargo-llvm-cov) | is any line, region or function left uncovered? -- measured from clean data | `CoverageGate` | manifest, packages, tier, the subject and reason its failure names |
 | [`cargo-twin4rust`](https://crates.io/crates/cargo-twin4rust) | does every source file have its mirrored test file? | `TwinGate` | manifest, packages |
 | [`cargo-iceberg4rust`](https://crates.io/crates/cargo-iceberg4rust) | is any file's private implementation risk too high? | `IcebergGate` | manifest, packages, ceiling |
@@ -119,6 +119,11 @@ let coverage = CoverageGate::new(
 A second coverage gate in the same stage -- one tier alone, after every tier -- is built with
 `CoverageGate::reusing_build(...)`, the same arguments: it measures on the build the first left, which the same
 compiler made once the first had cleared the data, rather than clearing it again and building every dependency anew.
+
+The CRAP gate measures coverage too -- crap4rust has cargo-llvm-cov run the tests -- and clears the same data first.
+A gate behind one that cleared in the same stage -- a CRAP gate per package, or a coverage gate behind the CRAP
+gate -- is built with `reusing_build(...)`, `CrapGate`'s or `CoverageGate`'s, so a stage clears once, in its first
+gate to measure.
 
 A dry4rust scan from a workspace's root, its xtask and its tests left out by full path, so a copy from one crate
 into another is seen:

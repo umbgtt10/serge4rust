@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Umberto Gotti
 // SPDX-License-Identifier: MIT
 
+use crate::gates::coverage_clear::CoverageClear;
 use crate::gates::gate::Gate;
 use crate::gates::gate_failure::GateFailure;
 use crate::process::command_runner::CommandRunner;
@@ -14,20 +15,14 @@ const BINARY: &str = "cargo-llvm-cov";
 // and why every line of it counts, are the repository's words, said when the
 // gate fails.
 //
-// The coverage data an earlier run left is cleared first: cargo-llvm-cov
-// merges every test binary under its target directory into the report, and
-// binaries another compiler built there before a toolchain change count a
-// file's regions twice, reporting lines no test misses as missed. The whole
-// directory goes, not `--workspace`'s part of it: that part is what the
-// current cargo's own layout names, and binaries built under another layout
-// -- 1.99's beside 1.100's -- survive it.
+// The coverage data an earlier run left is cleared first (see CoverageClear).
 //
 // A second coverage gate of the same stage -- one tier alone, after every
 // tier -- is built to reuse the build the first left: the same compiler made
-// it, once the first had cleared what another left, so clearing it again would
-// only make cargo build every dependency anew. cargo-llvm-cov still removes
-// the earlier run's profiles and the workspace members' own artifacts, as it
-// does before every run.
+// it from the same sources, once the first had cleared what another left, so
+// clearing it again would only make cargo build every dependency anew.
+// cargo-llvm-cov still removes the earlier run's profiles, and the artifacts of
+// the packages it is asked to measure, as it does before every run.
 pub struct CoverageGate<'a> {
     runner: &'a dyn CommandRunner,
     manifest_path: String,
@@ -35,7 +30,7 @@ pub struct CoverageGate<'a> {
     tier: Option<String>,
     subject: String,
     reason: Option<String>,
-    clears: bool,
+    clear: Option<CoverageClear<'a>>,
 }
 
 impl<'a> CoverageGate<'a> {
@@ -49,12 +44,12 @@ impl<'a> CoverageGate<'a> {
     ) -> Self {
         Self {
             runner,
+            clear: Some(CoverageClear::new(runner, manifest_path.clone())),
             manifest_path,
             packages,
             tier,
             subject,
             reason,
-            clears: true,
         }
     }
 
@@ -67,21 +62,8 @@ impl<'a> CoverageGate<'a> {
         reason: Option<String>,
     ) -> Self {
         Self {
-            clears: false,
+            clear: None,
             ..Self::new(runner, manifest_path, packages, tier, subject, reason)
-        }
-    }
-
-    fn cleared(&self) -> Result<(), GateFailure> {
-        let args = vec![
-            String::from("llvm-cov"),
-            String::from("clean"),
-            String::from("--manifest-path"),
-            self.manifest_path.clone(),
-        ];
-        match self.runner.run_streaming("cargo", &args)? {
-            Some(0) => Ok(()),
-            code => Err(GateFailure::CouldNotRun { exit_code: code }),
         }
     }
 
@@ -104,8 +86,8 @@ impl Gate for CoverageGate<'_> {
                 binary: String::from(BINARY),
             });
         }
-        if self.clears {
-            self.cleared()?;
+        if let Some(clear) = &self.clear {
+            clear.run()?;
         }
         let mut args = vec![
             String::from("llvm-cov"),

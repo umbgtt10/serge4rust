@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::crap::crap_report_parser::CrapReportParser;
+use crate::gates::coverage_clear::CoverageClear;
 use crate::gates::gate::Gate;
 use crate::gates::gate_failure::GateFailure;
 use crate::process::command_runner::CommandRunner;
@@ -9,12 +10,23 @@ use crate::process::command_runner::CommandRunner;
 const BINARY: &str = "cargo-crap4rust";
 const STDOUT_TAIL_LINES: usize = 30;
 
+// crap4rust scores each function by the coverage cargo-llvm-cov measures for
+// it, so the coverage data an earlier run left is cleared first, as the
+// coverage gate clears it (see CoverageClear): a CRAP gate ahead of the
+// coverage gate measures on whatever the last stage left.
+//
+// A CRAP gate behind one that cleared in the same stage -- another CRAP gate,
+// one package each, or a coverage gate -- is built to reuse the build it left,
+// as a second coverage gate is: the same compiler made it from the same
+// sources, so a copy of a function another package's binary holds sits at the
+// lines it has, and clearing again would only build every dependency anew.
 pub struct CrapGate<'a> {
     runner: &'a dyn CommandRunner,
     parser: &'a CrapReportParser,
     manifest_path: String,
     packages: Vec<String>,
     threshold: String,
+    clear: Option<CoverageClear<'a>>,
 }
 
 impl<'a> CrapGate<'a> {
@@ -28,9 +40,23 @@ impl<'a> CrapGate<'a> {
         Self {
             runner,
             parser,
+            clear: Some(CoverageClear::new(runner, manifest_path.clone())),
             manifest_path,
             packages,
             threshold,
+        }
+    }
+
+    pub fn reusing_build(
+        runner: &'a dyn CommandRunner,
+        parser: &'a CrapReportParser,
+        manifest_path: String,
+        packages: Vec<String>,
+        threshold: String,
+    ) -> Self {
+        Self {
+            clear: None,
+            ..Self::new(runner, parser, manifest_path, packages, threshold)
         }
     }
 
@@ -57,6 +83,9 @@ impl Gate for CrapGate<'_> {
             return Err(GateFailure::NotInstalled {
                 binary: String::from(BINARY),
             });
+        }
+        if let Some(clear) = &self.clear {
+            clear.run()?;
         }
 
         let mut args = vec![

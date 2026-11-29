@@ -101,6 +101,8 @@ fn run_stage2() -> ExitCode {
     // here is the library's rather than xtask's.
     let library = vec![String::from(LIBRARY_PACKAGE)];
 
+    // The first gate to measure coverage, so the one that clears what an
+    // earlier run left.
     let crap = CrapGate::new(
         &runner,
         &parser,
@@ -110,8 +112,9 @@ fn run_stage2() -> ExitCode {
     );
     // Every line, region and function of the library, over all of its tests:
     // the gates every repository runs are held to what the repositories hold
-    // their own libraries to.
-    let coverage = CoverageGate::new(
+    // their own libraries to. Measured on the build the CRAP gate left, which
+    // it cleared for.
+    let coverage = CoverageGate::reusing_build(
         &runner,
         manifest_path.clone(),
         library.clone(),

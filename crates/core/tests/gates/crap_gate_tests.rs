@@ -56,10 +56,93 @@ fn run_asks_for_json_so_the_verdict_never_depends_on_parsing_prose() {
     let _ = gate(&runner, &parser).run();
 
     // Assert
-    let call = &runner.calls()[0];
+    let call = &runner.calls()[1];
     assert!(call.contains(&String::from("--output-format")));
     assert!(call.contains(&String::from("json")));
-    assert_eq!(runner.programs(), vec![String::from("cargo")]);
+    assert_eq!(
+        runner.programs(),
+        vec![String::from("cargo"), String::from("cargo")]
+    );
+}
+
+// crap4rust has cargo-llvm-cov run the tests, and cargo-llvm-cov reports every
+// workspace member's test binary under its directory while it cleans only the
+// packages named: a validation package's binary, built by an earlier and wider
+// run against older sources, is read with the fresh profiles, its copy of each
+// function at the lines it had then. The directory goes before crap4rust runs.
+#[test]
+fn run_clears_the_coverage_data_before_crap4rust_measures() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_stdout(CLEAN_REPORT);
+    let parser = CrapReportParser::new();
+
+    // Act
+    let _ = gate(&runner, &parser).run();
+
+    // Assert
+    assert_eq!(
+        runner.calls(),
+        vec![
+            ["llvm-cov", "clean", "--manifest-path", "Cargo.toml"]
+                .map(String::from)
+                .to_vec(),
+            [
+                "crap4rust",
+                "--manifest-path",
+                "Cargo.toml",
+                "--package",
+                "widget",
+                "--warn-only",
+                "--threshold",
+                "15",
+                "--output-format",
+                "json",
+            ]
+            .map(String::from)
+            .to_vec(),
+        ]
+    );
+}
+
+// A CRAP gate behind one that cleared in the same stage measures on the build
+// it left: the same compiler made it from the same sources, so clearing again
+// would only make cargo build every dependency anew.
+#[test]
+fn run_reusing_the_build_measures_without_clearing_it_first() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_stdout(CLEAN_REPORT);
+    let parser = CrapReportParser::new();
+    let gate = CrapGate::reusing_build(
+        &runner,
+        &parser,
+        String::from("Cargo.toml"),
+        vec![String::from("widget")],
+        String::from("15"),
+    );
+
+    // Act
+    let _ = gate.run();
+
+    // Assert
+    assert_eq!(
+        runner.calls(),
+        vec![
+            [
+                "crap4rust",
+                "--manifest-path",
+                "Cargo.toml",
+                "--package",
+                "widget",
+                "--warn-only",
+                "--threshold",
+                "15",
+                "--output-format",
+                "json",
+            ]
+            .map(String::from)
+            .to_vec()
+        ]
+    );
 }
 
 // crap4rust exits non-zero whenever a function reaches the threshold, so a
@@ -70,7 +153,7 @@ fn run_with_a_clean_report_and_a_non_zero_exit_code_still_returns_ok() {
     // Arrange
     let runner = FakeCommandRunner::new()
         .with_stdout(CLEAN_REPORT)
-        .with_streaming_code(Some(2));
+        .with_capturing_code(Some(2));
     let parser = CrapReportParser::new();
 
     // Act
@@ -91,6 +174,26 @@ fn run_with_a_clean_report_returns_ok() {
 
     // Assert
     assert!(result.is_ok());
+}
+
+// A clear that fails leaves the old binaries where cargo-llvm-cov would read
+// them, so crap4rust is never run: the gate could not run.
+#[test]
+fn run_with_a_clear_that_fails_reports_it_could_not_run_and_measures_nothing() {
+    // Arrange
+    let runner = FakeCommandRunner::new()
+        .with_stdout(CLEAN_REPORT)
+        .with_streaming_codes(&[Some(1)]);
+    let parser = CrapReportParser::new();
+
+    // Act
+    let result = gate(&runner, &parser).run();
+
+    // Assert
+    assert_eq!(
+        (result, runner.calls().len()),
+        (Err(GateFailure::CouldNotRun { exit_code: Some(1) }), 1)
+    );
 }
 
 #[test]
@@ -121,7 +224,7 @@ fn run_with_a_long_unparseable_output_keeps_the_last_thirty_lines_in_order() {
         .join("\n");
     let runner = FakeCommandRunner::new()
         .with_stdout(&stdout)
-        .with_streaming_code(Some(101));
+        .with_capturing_code(Some(101));
     let parser = CrapReportParser::new();
 
     // Act
@@ -139,7 +242,7 @@ fn run_with_a_long_unparseable_output_keeps_the_last_thirty_lines_in_order() {
 #[test]
 fn run_with_a_tool_that_cannot_launch_fails_with_the_launch() {
     // Arrange
-    let runner = FakeCommandRunner::new().with_launch_failure();
+    let runner = FakeCommandRunner::new().with_launches(1);
     let parser = CrapReportParser::new();
 
     // Act
@@ -160,7 +263,7 @@ fn run_with_no_report_in_the_output_also_reports_the_exit_code() {
     // Arrange
     let runner = FakeCommandRunner::new()
         .with_stdout("nothing useful")
-        .with_streaming_code(Some(101));
+        .with_capturing_code(Some(101));
     let parser = CrapReportParser::new();
 
     // Act
@@ -177,7 +280,7 @@ fn run_with_no_report_in_the_output_surfaces_the_tools_own_message() {
     // Arrange
     let runner = FakeCommandRunner::new()
         .with_stdout("error: cargo llvm-cov failed with exit code Some(101)")
-        .with_streaming_code(Some(2));
+        .with_capturing_code(Some(2));
     let parser = CrapReportParser::new();
 
     // Act

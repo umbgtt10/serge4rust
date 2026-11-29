@@ -8,7 +8,26 @@ The crate's versions.
 - CI: `.github/workflows/ci.yml` runs stages 1 and 2 on Linux, Windows and macOS, as the repositories built on the
   library do.
 
+- `CrapGate::reusing_build(...)`, beside `new`, with the same arguments: a CRAP gate that measures on the build an
+  earlier gate of the same stage left -- a CRAP gate, one package each, or a coverage gate -- without clearing the
+  coverage data first.
+- `gates::coverage_clear::CoverageClear::new(&runner, manifest).run()`: `cargo llvm-cov clean --manifest-path
+  <manifest>`, the whole coverage directory, once cargo-llvm-cov is found -- the clear both gates hold.
+
+#### Fixed
+- The CRAP gate measures from clean data: `CrapGate::new` clears the coverage data before crap4rust runs, as
+  `CoverageGate::new` does. cargo-llvm-cov, which crap4rust runs, reports every workspace member's test binary under
+  its directory but cleans before a run only the packages it names, so a binary an earlier, wider run left -- a
+  validation package's, built against the sources before an edit -- was read with the fresh profiles, its copy of
+  each function at the lines it had then: a consumer's fully tested function scored 24% after its file was
+  reordered. A clear that fails is a gate that could not run, `could not run, exit code <code>`, and crap4rust
+  is not run.
+
 #### Changed
+- The library's stage 2 clears once: its CRAP gate, the first to measure, clears; its coverage gate reuses the
+  build.
+- `CoverageGate` says what cargo-llvm-cov removes before every run as it is: the packages the run names, not every
+  workspace member. Its clear is `CoverageClear`'s; its arguments and failures are unchanged.
 - The library's stage 1 no longer starts with the lock sync: `just sync` and `cargo xtask sync` are gone. `just ripe`
   plans each compatible move and the round applies it under both stages; a blind sync inside them moved more than the
   upgrade being checked. `gates::cargo_update_gate::CargoUpdateGate` is unchanged, there for a repository that wants

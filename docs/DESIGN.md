@@ -108,8 +108,9 @@ Built on 2026-11-27. 0.2.1, written for faction and never released, is part of i
 - **Cleared once a stage (0.3.1).** A stage with two coverage gates -- every tier, then one tier alone, as
   beggar's, cartel's and faction's -- paid that rebuild twice. `CoverageGate::reusing_build`, beside `new`, takes
   the same arguments and skips the clear: the build it measures on is the first gate's, made by the same compiler
-  after the first had cleared. cargo-llvm-cov still removes the earlier run's profiles and the workspace members'
-  artifacts before every run, so nothing of the first gate's measurement reaches the second's. A second
+  after the first had cleared. cargo-llvm-cov still removes the earlier run's profiles and the artifacts of the
+  packages it measures before every run, so nothing of the first gate's measurement reaches the second's. (0.3.4
+  corrects what this said, "the workspace members' artifacts": only the packages the run names.) A second
   constructor rather than a parameter: `new` keeps its meaning, so 0.3.1 breaks no repository.
 - **Coverage over the library itself:** 97.74% of regions, 97.37% of functions, 98.97% of lines at the start,
   100% of each now, held by `CoverageGate` in its own stage 2. To reach the runner's lookup with no `PATH` at all,
@@ -192,6 +193,46 @@ one of those still compiles. beggar's, cartel's and faction's xtasks were checke
 - **The toolchain at 1.100.1:** serge's own ripe round, `cargo ripe4rust plan` judging it ripe against both stages,
   applied and checked as the plan prescribes, the coverage directory removed first. `rust-version` stays 1.85: the
   code reaches for nothing newer.
+
+---
+
+## 0.3.4: the CRAP gate on clean data
+
+Built on 2026-11-29, after two consumers' CRAP gates scored well-tested functions as barely covered: one scored a
+fully tested function at 24% after an edit and `stern4rust --fix` reordered its file; at another, the clear its
+xtask ran ahead of its CRAP gates left stale builds behind.
+
+- **What goes stale, read in cargo-llvm-cov 0.9.1.** Before every run it cleans, with `cargo clean --package`, only
+  the workspace members the run names (`clean_partial`, over `workspace_members.included`); to report, it hands
+  `llvm-cov export` every executable under its directory whose name is any workspace member's target
+  (`object_files`, over `workspace_members` -- all of them). A member's binary another run left is reported with
+  this run's profiles. llvm-cov keeps one record per function name, the first object's, and objects go sorted by
+  path: a validation package named `<library>-ladder` sorts before the library, `build/<library>-ladder/...`
+  before `build/<library>/...`, so its copy of a function whose structure the reorder did not change was the one
+  kept -- this run's counts at the lines the function had then, counts on comments and blank lines. A copy under
+  another crate hash keeps its own record, never run. crap4rust adds up every record starting inside a function's
+  lines.
+- **Reproduced** in a scratch workspace of two members, `alpha` and `alpha-ladder`, whose tests call alpha: every
+  function measured at 100% over both; the functions reordered under a comment; `cargo crap4rust --package alpha`
+  then scored them 0% and 50%, `cargo llvm-cov report --text` showing counts on the comment lines. A 1.99 build in
+  the coverage directory did the same through a 1.100 `cargo llvm-cov clean --workspace`, which left every one of
+  its `deps/` binaries: the other consumer's gate cleared with `--workspace`, a day after its move from 1.99.
+- **The fault is cargo-llvm-cov's,** and is not patched here: its clean is narrower than what it reports. crap4rust
+  asks for an ordinary run, `cargo llvm-cov --json --package <each>`, and keeps no data of its own. The house's
+  exposure was the CRAP gate: it measures coverage, through crap4rust, and cleared nothing, while the coverage gate
+  has cleared since 0.3.0 -- and in the first consumer, as here, the CRAP gate runs first, on what the last stage
+  left.
+- **The clear is one object, `CoverageClear`,** `cargo llvm-cov clean --manifest-path <manifest>` once
+  cargo-llvm-cov is found, the whole directory, both gates holding one; a clear that fails is a gate that could not
+  run, and nothing is measured. `CrapGate::new` clears; `CrapGate::reusing_build`, beside it with the same
+  arguments, does not, as `CoverageGate`'s pair. A gate behind one that cleared in the same stage reuses safely: the
+  same compiler built from the same sources, so another package's copy of a function sits at the lines it has,
+  and crap4rust keeps the better of two records at one line. Checked in the scratch workspace: one clear, the
+  ladder's CRAP run, then alpha's on its build, alpha's functions at 100% beside the ladder's never-run copies.
+- **`new` changes its meaning, in a patch.** It is the fix: a CRAP gate built as every repository builds it now
+  measures from clean data without a line of theirs changing. The price is the dependencies built again where the
+  clear runs; a stage pays it once by building every later measuring gate with `reusing_build`. The library's own
+  stage 2 does: its CRAP gate clears, its coverage gate reuses.
 
 ---
 

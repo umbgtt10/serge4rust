@@ -6,6 +6,7 @@ pub mod boundary_gate;
 pub mod cargo_metadata;
 pub mod cargo_subcommand;
 pub mod cargo_update_gate;
+pub mod coverage_clear;
 pub mod coverage_gate;
 pub mod crap_gate;
 pub mod deny_gate;
