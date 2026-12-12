@@ -7,8 +7,10 @@ use serge4rust::gates::crap_gate::CrapGate;
 use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
+use serge4rust::gates::grout_gate::GroutGate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
 use serge4rust::gates::shear_gate::ShearGate;
+use serge4rust::gates::shuck_gate::ShuckGate;
 use serge4rust::gates::stage::Stage;
 use serge4rust::gates::stern_gate::SternGate;
 use serge4rust::gates::twin_gate::TwinGate;
@@ -68,12 +70,12 @@ fn run_stage2() -> ExitCode {
     let parser = CrapReportParser::new();
 
     // The house rules reach xtask as well: the crate that runs the gates is not
-    // exempt from them.
-    let stern = SternGate::new(
-        &runner,
-        manifest_path.clone(),
-        vec![String::from(LIBRARY_PACKAGE), String::from(XTASK_PACKAGE)],
-    );
+    // exempt from them. stern4rust's shape and style first -- its corrections
+    // are renames and moves -- then grout4rust's design and shuck4rust's tests.
+    let packages = vec![String::from(LIBRARY_PACKAGE), String::from(XTASK_PACKAGE)];
+    let stern = SternGate::new(&runner, manifest_path.clone(), packages.clone());
+    let grout = GroutGate::new(&runner, manifest_path.clone(), packages.clone());
+    let shuck = ShuckGate::new(&runner, manifest_path.clone(), packages);
 
     // Second: every declared dependency used, in the section that uses it. Its
     // corrections edit manifests only, so they move nothing the gates behind it
@@ -133,7 +135,7 @@ fn run_stage2() -> ExitCode {
     );
 
     let gates: Vec<&dyn Gate> = vec![
-        &stern, &shear, &dry, &crap, &coverage, &twin, &iceberg, &deny,
+        &stern, &grout, &shuck, &shear, &dry, &crap, &coverage, &twin, &iceberg, &deny,
     ];
 
     match Stage::new(gates).run() {

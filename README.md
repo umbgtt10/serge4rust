@@ -35,14 +35,17 @@ gate does, with a later CRAP gate of a stage reusing the build. Repositories mov
   variables -- and the failures they report: `LaunchFailure`, `GateFailure`, `StageFailure`. A gate a
   repository has of its own implements the same trait against the same runner, runs in the same `Stage`, and fails
   in its own words, `GateFailure::Own`; `CargoSubcommand` streams a cargo subcommand over a manifest's packages
-  once its binary is found installed, as `SternGate` and `TwinGate` do, and `CargoMetadata` reads `cargo metadata`
+  once its binary is found installed, as `TwinGate` does and `HouseRulesCommand`, under the three house-rules
+  gates, does, and `CargoMetadata` reads `cargo metadata`
   of a manifest's workspace for a gate that judges the members' manifests, as `ShearGate` and `BoundaryGate` do. The
   failures are `#[non_exhaustive]`: a `match` on one outside the crate carries a wildcard arm.
 - **A gate for each tool,** configurable where repositories legitimately differ:
 
 | Tool | Asks | Gate | Configured with |
 |---|---|---|---|
-| [`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust) | do the house coding rules hold? | `SternGate` | manifest, packages |
+| [`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust) | do the house coding rules of shape and style hold? | `SternGate` | manifest, packages |
+| [`cargo-grout4rust`](https://crates.io/crates/cargo-grout4rust) | do the house design rules hold -- how a dependency comes in, what a type lets out? | `GroutGate` | manifest, packages |
+| [`cargo-shuck4rust`](https://crates.io/crates/cargo-shuck4rust) | do the house test rules hold -- how a test is written, what calls each public item? | `ShuckGate` | manifest, packages |
 | [`cargo-shear`](https://crates.io/crates/cargo-shear) | is every declared dependency used, in the section that uses it? -- every exception with its reason | `ShearGate` | manifest |
 | [`cargo-dry4rust`](https://crates.io/crates/cargo-dry4rust) | did this change add duplicated code? | `DryGate` | path, baseline, floor (minimum nodes); `excluding`: the paths left out |
 | [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust) | is any function complex and untested? -- measured from clean data | `CrapGate` | manifest, packages, threshold |

@@ -50,10 +50,10 @@ upgrade being checked. `CargoUpdateGate` stays in the library; no stage here
 runs it.
 
 Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
-over itself -- stern4rust, cargo-shear, dry4rust against
+over itself -- stern4rust, grout4rust, shuck4rust, cargo-shear, dry4rust against
 `dry4rust-baseline.json`, crap4rust, coverage by cargo-llvm-cov, twin4rust,
 iceberg4rust and cargo-deny, in that order. A gate this library provides is a
-gate it holds itself to. stern runs over `serge4rust` **and** `xtask`, and
+gate it holds itself to. The three house-rules tools run over `serge4rust` **and** `xtask`, and
 cargo-shear over the workspace; the rest over the library, `serge4rust`. crap4rust, the first to measure
 coverage, clears the coverage data before it does; coverage, on the build it left, holds the library to every
 line, region and function. dry4rust scans `crates/`,
@@ -65,6 +65,8 @@ only to drop groups that are gone, at the same floor:
 
 `cargo install just`
 `cargo install cargo-stern4rust`
+`cargo install cargo-grout4rust`
+`cargo install cargo-shuck4rust`
 `cargo install cargo-dry4rust`
 `cargo install cargo-crap4rust`
 `cargo install cargo-llvm-cov`
