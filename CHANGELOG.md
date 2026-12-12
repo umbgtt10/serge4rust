@@ -4,6 +4,23 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.5] — 2026-12-12
+
+A gate for each of stern4rust's two new siblings. stern4rust 0.28 split its forty rules into three tools on one
+engine -- cargo-stern4rust (shape and style), cargo-grout4rust (design) and cargo-shuck4rust (tests and their reach)
+-- and a repository's stage 2 runs all three. Additive in its API: no public item is removed or re-signatured and no
+trait gains a required method, so a repository on 0.3.4 builds as before, and `SternGate` says what it always said.
+
+#### Added
+- `GroutGate::new(&runner, manifest, packages)`, "Design rules": `cargo grout4rust` over the packages, 0 clean, 2 a
+  rule broken, anything else the tool unable to run, once `cargo-grout4rust` is found installed.
+- `ShuckGate::new(&runner, manifest, packages)`, "Test rules": the same for `cargo shuck4rust`.
+- `gates::house_rules::house_rules_command::HouseRulesCommand`: the verdict the three house-rules tools share, under
+  `SternGate`, `GroutGate` and `ShuckGate` alike, so the three cannot drift apart.
+
+#### Changed
+- The library's own stage 2 runs grout4rust and shuck4rust right after stern4rust, over the library and `xtask`.
+
 ## [0.3.4] — 2026-11-29
 
 The CRAP gate measures from clean data, as the coverage gate has since 0.3.0. Additive in its API: no public item is
