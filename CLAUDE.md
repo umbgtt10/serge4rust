@@ -50,7 +50,8 @@ upgrade being checked. `CargoUpdateGate` stays in the library; no stage here
 runs it.
 
 Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
-over itself -- stern4rust, grout4rust, shuck4rust, cargo-shear, dry4rust against
+over itself -- stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust against
+`mudball4rust-baseline.json`, dry4rust against
 `dry4rust-baseline.json`, crap4rust, coverage by cargo-llvm-cov, twin4rust,
 iceberg4rust and cargo-deny, in that order. A gate this library provides is a
 gate it holds itself to. The three house-rules tools run over `serge4rust` **and** `xtask`, and
@@ -63,10 +64,21 @@ and the file stays because the gate always passes `--baseline`. Re-record it
 only to drop groups that are gone, at the same floor:
 `cargo dry4rust --path "$PWD" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
+mudball4rust reads both packages and holds each import between a crate's files,
+and each dependency between them, to one DAG that follows the folder tree. Its
+baseline holds the three offences the library had when the gate arrived (0.3.6):
+`gates/boundary/source_scan.rs` and `gates/house_rules/house_rules_command.rs`
+import `gates/gate_failure.rs`, and the second `gates/cargo_subcommand.rs`, files
+of their parent folder. Clearing them moves public paths -- `gate_failure`, or
+the two subfolders' files -- so it waits for a breaking release; until then the
+gate fails on a fourth. Re-record the baseline only to drop what is gone:
+`cargo mudball4rust --write-baseline`.
+
 `cargo install just`
 `cargo install cargo-stern4rust`
 `cargo install cargo-grout4rust`
 `cargo install cargo-shuck4rust`
+`cargo install cargo-mudball4rust`
 `cargo install cargo-dry4rust`
 `cargo install cargo-crap4rust`
 `cargo install cargo-llvm-cov`

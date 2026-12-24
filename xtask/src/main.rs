@@ -9,6 +9,7 @@ use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::grout_gate::GroutGate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::gates::mudball_gate::MudballGate;
 use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::shuck_gate::ShuckGate;
 use serge4rust::gates::stage::Stage;
@@ -82,6 +83,13 @@ fn run_stage2() -> ExitCode {
     // measure, and it costs a second.
     let shear = ShearGate::new(&runner, manifest_path.clone());
 
+    // Then the dependency DAG: every import between a crate's files, and every
+    // dependency between the workspace's crates, dev-dependencies included,
+    // following the folder tree, against mudball4rust-baseline.json. After
+    // cargo-shear, whose corrections drop dependencies it reads; before
+    // dry4rust, for stern4rust's reason: its corrections move files.
+    let mudball = MudballGate::new(&runner, manifest_path.clone());
+
     // Third, for the same reason stern4rust is first: removing a duplicate
     // moves code between files, which changes what the gates behind it measure.
     // The library's source, what dry4rust.toml leaves in, against a baseline
@@ -135,7 +143,7 @@ fn run_stage2() -> ExitCode {
     );
 
     let gates: Vec<&dyn Gate> = vec![
-        &stern, &grout, &shuck, &shear, &dry, &crap, &coverage, &twin, &iceberg, &deny,
+        &stern, &grout, &shuck, &shear, &mudball, &dry, &crap, &coverage, &twin, &iceberg, &deny,
     ];
 
     match Stage::new(gates).run() {

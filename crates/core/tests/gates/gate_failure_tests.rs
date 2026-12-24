@@ -54,6 +54,23 @@ fn to_string_of_a_broken_rule_says_so() {
 }
 
 #[test]
+fn to_string_of_a_dag_broken_names_the_baseline() {
+    // Arrange
+    let failure = GateFailure::Entangled {
+        baseline: String::from("mudball4rust-baseline.json"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "the dependency DAG was broken, or a figure rose, beyond mudball4rust-baseline.json"
+    );
+}
+
+#[test]
 fn to_string_of_a_failure_to_launch_is_the_launch_failures() {
     // Arrange
     let failure = GateFailure::Launch(LaunchFailure::new("cargo", "denied"));
