@@ -1,0 +1,43 @@
+{
+  "figures": [
+    {
+      "nccd": 2.524962389460565,
+      "scope": "serge4rust"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 27.155697459461052,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [
+    {
+      "folder": "gates",
+      "from": "gates/boundary/source_scan.rs",
+      "kind": "import",
+      "offence": "parent-import",
+      "scope": "serge4rust",
+      "to": "gates/gate_failure.rs"
+    },
+    {
+      "folder": "gates",
+      "from": "gates/house_rules/house_rules_command.rs",
+      "kind": "import",
+      "offence": "parent-import",
+      "scope": "serge4rust",
+      "to": "gates/cargo_subcommand.rs"
+    },
+    {
+      "folder": "gates",
+      "from": "gates/house_rules/house_rules_command.rs",
+      "kind": "import",
+      "offence": "parent-import",
+      "scope": "serge4rust",
+      "to": "gates/gate_failure.rs"
+    }
+  ],
+  "version": 1
+}

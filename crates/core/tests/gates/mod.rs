@@ -15,6 +15,7 @@ pub mod gate_failure_tests;
 pub mod grout_gate_tests;
 pub mod house_rules;
 pub mod iceberg_gate_tests;
+pub mod mudball_gate_tests;
 pub mod shear_gate_tests;
 pub mod shuck_gate_tests;
 pub mod stage_failure_tests;

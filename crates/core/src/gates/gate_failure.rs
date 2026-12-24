@@ -38,6 +38,9 @@ pub enum GateFailure {
     DuplicationAdded {
         baseline: String,
     },
+    Entangled {
+        baseline: String,
+    },
     Launch(LaunchFailure),
     MetadataUnreadable {
         reason: String,
@@ -117,6 +120,10 @@ impl fmt::Display for GateFailure {
             Self::DuplicationAdded { baseline } => {
                 write!(formatter, "duplication was added beyond {baseline}")
             }
+            Self::Entangled { baseline } => write!(
+                formatter,
+                "the dependency DAG was broken, or a figure rose, beyond {baseline}"
+            ),
             Self::Launch(failure) => write!(formatter, "{failure}"),
             Self::MetadataUnreadable { reason } => {
                 write!(formatter, "could not read cargo metadata: {reason}")

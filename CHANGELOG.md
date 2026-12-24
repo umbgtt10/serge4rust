@@ -4,6 +4,20 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.6] — 2026-12-24
+
+A gate for cargo-mudball4rust, the dependency DAG. Additive in its API: no public item is removed or re-signatured
+and no trait gains a required method, so a repository on 0.3.5 builds as before.
+
+#### Added
+- `MudballGate::new(&runner, manifest)`, "Dependency DAG": `cargo mudball4rust` over the manifest's workspace, 0
+  clean, 2 an offence or a figure risen beyond `mudball4rust-baseline.json` (`GateFailure::Entangled`), anything
+  else the tool unable to run, once `cargo-mudball4rust` is found installed.
+
+#### Changed
+- The library's own stage 2 runs mudball4rust after cargo-shear, whose corrections drop dependencies it reads, and
+  before dry4rust, against a baseline holding the three offences the library had when the gate arrived.
+
 ## [0.3.5] — 2026-12-12
 
 A gate for each of stern4rust's two new siblings. stern4rust 0.28 split its forty rules into three tools on one
