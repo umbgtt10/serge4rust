@@ -71,6 +71,9 @@ reach 6, or whose knot reaches 8, its defaults, or whose figures rise above
 methods and create files, which the folder rule then measures. The library held
 no such struct when the gate arrived (0.3.7), so there is no baseline file; one
 is recorded only at the owner's word: `cargo octopus4rust --write-baseline`.
+Its file, `src/gates/octopus_gate.rs`, made `src/gates/` hold 21 files, one more
+than stern4rust allows; `stern4rust-baseline.json` records that one offence until
+the breaking release that regroups the folder, `docs/OPEN_POINTS.md`.
 
 mudball4rust reads both packages and holds each import between a crate's files,
 and each dependency between them, to one DAG that follows the folder tree. Its

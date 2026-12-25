@@ -4,3 +4,12 @@
 # file here rather than in the gate script means a hand-run of
 # `cargo stern4rust` checks exactly what the gate checks.
 header-file = "docs/header.txt"
+
+# One offence recorded, at 0.3.7: OctopusGate made src/gates hold 21 files, one
+# more than the 20 directory-file-count allows. Grouping gates/ into subfolders
+# moves public paths that every repository's xtask imports -- gate::Gate,
+# gate_failure, stage -- so it waits for the breaking release that also clears
+# the three offences in mudball4rust-baseline.json (owner, 2026-12-25). Until
+# then a 22nd file fails the gate. Re-record only to drop what is gone:
+# `cargo stern4rust --manifest-path Cargo.toml --package serge4rust --package xtask --write-baseline`.
+baseline = "stern4rust-baseline.json"

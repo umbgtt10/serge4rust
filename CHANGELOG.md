@@ -17,6 +17,8 @@ and no trait gains a required method, so a repository on 0.3.6 builds as before.
 #### Changed
 - The library's own stage 2 runs octopus4rust after cargo-shear and before mudball4rust, whose folder rule then
   measures the files its corrections create.
+- `src/gates/` holds 21 files, one more than stern4rust allows; `stern4rust-baseline.json` records that offence
+  until the breaking release that regroups the folder (`docs/OPEN_POINTS.md`).
 
 ## [0.3.6] — 2026-12-24
 
