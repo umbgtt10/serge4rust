@@ -97,6 +97,23 @@ fn to_string_of_a_file_above_the_ceiling_names_the_ceiling() {
 }
 
 #[test]
+fn to_string_of_a_knotted_body_names_the_baseline() {
+    // Arrange
+    let failure = GateFailure::Knotted {
+        baseline: String::from("octopus4rust-baseline.json"),
+    };
+
+    // Act
+    let shown = failure.to_string();
+
+    // Assert
+    assert_eq!(
+        shown,
+        "a body's crossings or knot reached its threshold, or rose, beyond octopus4rust-baseline.json"
+    );
+}
+
+#[test]
 fn to_string_of_a_missing_tool_says_how_to_install_it() {
     // Arrange
     let failure = GateFailure::NotInstalled {

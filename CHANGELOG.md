@@ -4,6 +4,22 @@ The crate's versions.
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-25
+
+A gate for cargo-octopus4rust, the octopus structs. Additive in its API: no public item is removed or re-signatured
+and no trait gains a required method, so a repository on 0.3.6 builds as before.
+
+#### Added
+- `OctopusGate::new(&runner, manifest)`, "Octopus structs": `cargo octopus4rust` over the manifest's workspace, 0
+  clean, 2 a body whose crossings or knot reached a threshold or rose above `octopus4rust-baseline.json`
+  (`GateFailure::Knotted`), anything else the tool unable to run, once `cargo-octopus4rust` is found installed.
+
+#### Changed
+- The library's own stage 2 runs octopus4rust after cargo-shear and before mudball4rust, whose folder rule then
+  measures the files its corrections create.
+- `src/gates/` holds 21 files, one more than stern4rust allows; `stern4rust-baseline.json` records that offence
+  until the breaking release that regroups the folder (`docs/OPEN_POINTS.md`).
+
 ## [0.3.6] — 2026-12-24
 
 A gate for cargo-mudball4rust, the dependency DAG. Additive in its API: no public item is removed or re-signatured

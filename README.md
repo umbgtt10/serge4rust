@@ -47,6 +47,7 @@ gate does, with a later CRAP gate of a stage reusing the build. Repositories mov
 | [`cargo-grout4rust`](https://crates.io/crates/cargo-grout4rust) | do the house design rules hold -- how a dependency comes in, what a type lets out? | `GroutGate` | manifest, packages |
 | [`cargo-shuck4rust`](https://crates.io/crates/cargo-shuck4rust) | do the house test rules hold -- how a test is written, what calls each public item? | `ShuckGate` | manifest, packages |
 | [`cargo-shear`](https://crates.io/crates/cargo-shear) | is every declared dependency used, in the section that uses it? -- every exception with its reason | `ShearGate` | manifest |
+| [`cargo-octopus4rust`](https://crates.io/crates/cargo-octopus4rust) | does any struct hold many collaborators and write two of them on one path, more than a threshold or its record allows? -- every refusal with its moves scored | `OctopusGate` | manifest |
 | [`cargo-mudball4rust`](https://crates.io/crates/cargo-mudball4rust) | does every import and dependency follow the folder tree as one DAG, and has no crate grown more entangled? | `MudballGate` | manifest |
 | [`cargo-dry4rust`](https://crates.io/crates/cargo-dry4rust) | did this change add duplicated code? | `DryGate` | path, baseline, floor (minimum nodes); `excluding`: the paths left out |
 | [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust) | is any function complex and untested? -- measured from clean data | `CrapGate` | manifest, packages, threshold |
@@ -191,11 +192,11 @@ over the library, and scores it.
 
 ```sh
 just stage1   # format, clippy and the tests
-just stage2   # house rules, unused dependencies, the dependency DAG, duplication, CRAP, coverage, mirrored tests, file risk, supply chain
+just stage2   # house rules, unused dependencies, the octopus structs, the dependency DAG, duplication, CRAP, coverage, mirrored tests, file risk, supply chain
 ```
 
 A gate this library provides is a gate it holds itself to: stage 2 is its own `xtask`, running stern4rust over the
-library and the xtask, cargo-shear and mudball4rust over the workspace, and dry4rust, crap4rust, cargo-llvm-cov -- every line, region
+library and the xtask, cargo-shear, octopus4rust and mudball4rust over the workspace, and dry4rust, crap4rust, cargo-llvm-cov -- every line, region
 and function -- twin4rust, iceberg4rust and cargo-deny over the library. The one gate it cannot hold itself to is
 the technology-free core's: the library runs processes and reads files, which is its work, and is not `no_std`. Nor
 does stage 1 run `CargoUpdateGate`: `just ripe` plans each compatible move and the round applies it under both

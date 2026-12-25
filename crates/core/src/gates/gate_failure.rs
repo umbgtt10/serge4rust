@@ -41,6 +41,9 @@ pub enum GateFailure {
     Entangled {
         baseline: String,
     },
+    Knotted {
+        baseline: String,
+    },
     Launch(LaunchFailure),
     MetadataUnreadable {
         reason: String,
@@ -123,6 +126,10 @@ impl fmt::Display for GateFailure {
             Self::Entangled { baseline } => write!(
                 formatter,
                 "the dependency DAG was broken, or a figure rose, beyond {baseline}"
+            ),
+            Self::Knotted { baseline } => write!(
+                formatter,
+                "a body's crossings or knot reached its threshold, or rose, beyond {baseline}"
             ),
             Self::Launch(failure) => write!(formatter, "{failure}"),
             Self::MetadataUnreadable { reason } => {

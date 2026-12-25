@@ -50,7 +50,7 @@ upgrade being checked. `CargoUpdateGate` stays in the library; no stage here
 runs it.
 
 Stage 2 is `cargo xtask stage2`: the library's own gates, run by the library
-over itself -- stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust against
+over itself -- stern4rust, grout4rust, shuck4rust, cargo-shear, octopus4rust, mudball4rust against
 `mudball4rust-baseline.json`, dry4rust against
 `dry4rust-baseline.json`, crap4rust, coverage by cargo-llvm-cov, twin4rust,
 iceberg4rust and cargo-deny, in that order. A gate this library provides is a
@@ -63,6 +63,17 @@ baseline is empty since 0.3.0 took the near-duplicate out (`CargoSubcommand`),
 and the file stays because the gate always passes `--baseline`. Re-record it
 only to drop groups that are gone, at the same floor:
 `cargo dry4rust --path "$PWD" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
+
+octopus4rust reads both packages and refuses a struct holding injected
+collaborators whose crossings -- methods writing two of them on one path --
+reach 6, or whose knot reaches 8, its defaults, or whose figures rise above
+`octopus4rust-baseline.json`. It runs before mudball4rust: its corrections move
+methods and create files, which the folder rule then measures. The library held
+no such struct when the gate arrived (0.3.7), so there is no baseline file; one
+is recorded only at the owner's word: `cargo octopus4rust --write-baseline`.
+Its file, `src/gates/octopus_gate.rs`, made `src/gates/` hold 21 files, one more
+than stern4rust allows; `stern4rust-baseline.json` records that one offence until
+the breaking release that regroups the folder, `docs/OPEN_POINTS.md`.
 
 mudball4rust reads both packages and holds each import between a crate's files,
 and each dependency between them, to one DAG that follows the folder tree. Its
@@ -78,6 +89,7 @@ gate fails on a fourth. Re-record the baseline only to drop what is gone:
 `cargo install cargo-stern4rust`
 `cargo install cargo-grout4rust`
 `cargo install cargo-shuck4rust`
+`cargo install cargo-octopus4rust`
 `cargo install cargo-mudball4rust`
 `cargo install cargo-dry4rust`
 `cargo install cargo-crap4rust`
