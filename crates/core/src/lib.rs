@@ -16,10 +16,10 @@
 //!   the `SystemCommandRunner` that runs the real tools, either way.
 //! - [`gates`]: the `Gate` trait, `Stage`, the sequence that stops at the
 //!   first failure, the failures they report, and a gate per tool --
-//!   stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust, dry4rust, crap4rust,
-//!   cargo-llvm-cov,
-//!   twin4rust, iceberg4rust, cargo-deny, the lock sync -- and the
-//!   technology-free boundary, read with syn.
+//!   stern4rust, grout4rust, shuck4rust, cargo-shear, octopus4rust,
+//!   mudball4rust, dry4rust, crap4rust, cargo-llvm-cov, twin4rust,
+//!   iceberg4rust, cargo-deny, the lock sync -- and the technology-free
+//!   boundary, read with syn.
 //! - [`crap`]: crap4rust's JSON report, found behind its test run's output.
 //! - [`shear`]: the exceptions a workspace makes to cargo-shear, each held to
 //!   its reason.

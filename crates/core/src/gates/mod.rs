@@ -17,6 +17,7 @@ pub mod grout_gate;
 pub mod house_rules;
 pub mod iceberg_gate;
 pub mod mudball_gate;
+pub mod octopus_gate;
 pub mod shear_gate;
 pub mod shuck_gate;
 pub mod stage;
